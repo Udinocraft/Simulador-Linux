@@ -1,62 +1,52 @@
-from jogos import adivinhacao, cara_ou_coroa, pergunta_resposta, forca, roleta_russa
+import tkinter as tk
+
+from interface import icones
+from interface.tema import BG_APP, BG_CLARO, BG_PAINEL, Botao, fonte_ui
+from jogos.adivinhacao import JogoAdivinhacao
+from jogos.cara_ou_coroa import JogoCaraOuCoroa
+from jogos.forca import JogoForca
+from jogos.pergunta_resposta import JogoPerguntaResposta
+from jogos.roleta_russa import JogoRoletaRussa
+
+JOGOS = [
+    ("Jogo de adivinhação", JogoAdivinhacao, "#2f6fd1"),
+    ("Cara ou Coroa", JogoCaraOuCoroa, "#b8860b"),
+    ("Pergunta e resposta", JogoPerguntaResposta, "#7b3fc4"),
+    ("Jogo da forca", JogoForca, "#1f7a39"),
+    ("Roleta russa", JogoRoletaRussa, "#b3121b"),
+]
 
 
-class PlataformaJogos:
-    def __init__(self, sistema):
+class PlataformaJogos(tk.Frame):
+    """Menu com os jogos. Cada jogo abre dentro desta mesma tela, com botão de voltar."""
+
+    def __init__(self, master, sistema=None):
+        super().__init__(master, bg=BG_APP)
         self.sistema = sistema
-        self.jogos = {
-            2: adivinhacao.jogar,
-            3: cara_ou_coroa.jogar,
-            4: pergunta_resposta.jogar,
-            5: forca.jogar,
-            6: roleta_russa.jogar,
-        }
+        self.menu()
+
+    def _limpar(self):
+        for w in self.winfo_children():
+            w.destroy()
 
     def menu(self):
-        while True:
-            print("\n---- PLATAFORMA DE JOGOS ----\n")
-            print("1 - Voltar")
-            print("2 - Jogo de adivinhação")
-            print("3 - Cara ou Coroa")
-            print("4 - Pergunta e resposta")
-            print("5 - Jogo da forca")
-            print("6 - Roleta russa")
+        self._limpar()
+        topo = tk.Canvas(self, width=520, height=110, bg=BG_APP, highlightthickness=0)
+        topo.pack(pady=(24, 4))
+        icones.controle(topo, 260, 40, 76)
+        topo.create_text(260, 92, text="Plataforma de Jogos", fill="white", font=fonte_ui(20, True))
 
-            try:
-                opcao = int(input("\nEscolha uma opção (1-6): "))
-                if opcao == 1:
-                    break
-                elif opcao in self.jogos:
-                    self._rodar(self.jogos[opcao])
-                else:
-                    print("Opção inválida! Digite um número entre 1 e 6.")
-            except ValueError:
-                print("Entrada inválida! Digite apenas números.")
-            except KeyboardInterrupt:
-                print("\nUsuário saiu!!")
-                break
+        grade = tk.Frame(self, bg=BG_APP)
+        grade.pack(pady=14)
+        for i, (nome, classe, cor) in enumerate(JOGOS):
+            Botao(grade, nome, lambda c=classe: self.abrir(c), bg=cor, width=22, pady=12,
+                  fonte=fonte_ui(12, True)).grid(row=i // 2, column=i % 2, padx=8, pady=8)
 
-    def _rodar(self, jogo):
-        """Executa o jogo e pergunta se quer jogar de novo."""
-        while True:
-            terminou_normal = jogo()
-            if not terminou_normal or not self.perguntar_continuar():
-                return
-
-    def perguntar_continuar(self):
-        """Retorna True para jogar novamente, False para voltar ao menu."""
-        while True:
-            print("\n1 - Jogar novamente")
-            print("2 - Voltar à plataforma de jogos")
-            try:
-                escolha = int(input("Escolha uma opção (1-2): "))
-                if escolha == 1:
-                    return True
-                elif escolha == 2:
-                    return False
-                print("Opção inválida! Digite 1 ou 2.")
-            except ValueError:
-                print("Entrada inválida! Digite apenas números.")
-            except KeyboardInterrupt:
-                print("\nUsuário saiu!!")
-                return False
+    def abrir(self, classe):
+        self._limpar()
+        barra = tk.Frame(self, bg=BG_PAINEL)
+        barra.pack(fill="x")
+        Botao(barra, "◀ Voltar à plataforma de jogos", self.menu, bg=BG_CLARO, pady=5,
+              fonte=fonte_ui(10, True)).pack(side="left", padx=8, pady=6)
+        jogo = classe(self)
+        jogo.pack(fill="both", expand=True)

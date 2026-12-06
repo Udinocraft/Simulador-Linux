@@ -1,4 +1,8 @@
 import random
+import tkinter as tk
+
+from interface.tema import BG_APP, BG_CLARO, DESTAQUE, VERDE, Botao, fonte_ui
+from jogos.base import JogoBase
 
 PERGUNTAS = [
     {"pergunta": "Qual civilização antiga construiu as pirâmides de Gizé?", "opcoes": {"A": "Mesopotâmia", "B": "Egito", "C": "Grécia", "D": "Roma"}, "resposta": "B"},
@@ -9,32 +13,65 @@ PERGUNTAS = [
 ]
 
 
-def jogar():
-    print("\n---- PERGUNTA E RESPOSTA ----\n")
-    perguntas = PERGUNTAS.copy()
-    random.shuffle(perguntas)
-    acertos = 0
+class JogoPerguntaResposta(JogoBase):
+    TITULO = "Pergunta e Resposta"
 
-    for item in perguntas:
-        print("\n" + item["pergunta"])
-        for letra in ["A", "B", "C", "D"]:
-            print(f"{letra}) {item['opcoes'][letra]}")
+    def __init__(self, master):
+        super().__init__(master)
+        self.lbl_progresso = self.rotulo("", 11, "#9a9aa5")
+        self.lbl_pergunta = self.rotulo("", 15, negrito=True, wraplength=460)
+        self.area = tk.Frame(self, bg=BG_APP)
+        self.area.pack(pady=8)
+        self.lbl_feedback = self.rotulo("", 12, negrito=True)
+        self.btn_proxima = Botao(self, "Próxima", self._proxima, bg=DESTAQUE)
+        self.novo()
 
-        while True:
-            try:
-                resposta = input("Resposta (A/B/C/D): ").strip().upper()
-                if resposta in ("A", "B", "C", "D"):
-                    break
-                print("Entrada inválida! Digite apenas A, B, C ou D.")
-            except KeyboardInterrupt:
-                print("\nUsuário saiu!!")
-                return False
+    def novo(self):
+        self.perguntas = random.sample(PERGUNTAS, len(PERGUNTAS))
+        self.indice = self.acertos = 0
+        self._mostrar()
 
-        if resposta == item["resposta"]:
-            print("Correto!")
-            acertos += 1
+    def _mostrar(self):
+        for w in self.area.winfo_children():
+            w.destroy()
+        self.btn_proxima.pack_forget()
+        self.respondida = False
+        self.lbl_feedback.configure(text="")
+        item = self.perguntas[self.indice]
+        self.lbl_progresso.configure(text=f"Pergunta {self.indice + 1} de {len(self.perguntas)}")
+        self.lbl_pergunta.configure(text=item["pergunta"])
+        self.botoes = {}
+        for letra in "ABCD":
+            b = Botao(self.area, f"{letra})  {item['opcoes'][letra]}", lambda l=letra: self._responder(l),
+                      bg=BG_CLARO, anchor="w", width=34, fonte=fonte_ui(12))
+            b.pack(pady=3)
+            self.botoes[letra] = b
+
+    def _responder(self, letra):
+        if self.respondida:
+            return
+        self.respondida = True
+        certa = self.perguntas[self.indice]["resposta"]
+        self.botoes[certa].pintar(VERDE)
+        if letra == certa:
+            self.acertos += 1
+            self.lbl_feedback.configure(text="Correto!", fg=VERDE)
         else:
-            print(f"Errado! A resposta certa era: {item['resposta']}")
+            self.botoes[letra].pintar("#b3121b")
+            self.lbl_feedback.configure(text=f"Errado! A resposta certa era: {certa}", fg="#ff8a8a")
+        ultima = self.indice == len(self.perguntas) - 1
+        self.btn_proxima.configure(text="Ver resultado" if ultima else "Próxima")
+        self.btn_proxima.pack(pady=6)
 
-    print(f"\nVocê acertou {acertos} de {len(perguntas)} perguntas.")
-    return True
+    def _proxima(self):
+        if self.indice + 1 < len(self.perguntas):
+            self.indice += 1
+            self._mostrar()
+            return
+        for w in self.area.winfo_children():
+            w.destroy()
+        self.btn_proxima.pack_forget()
+        self.lbl_progresso.configure(text="Fim de jogo")
+        self.lbl_pergunta.configure(text=f"Você acertou {self.acertos} de {len(self.perguntas)} perguntas.")
+        self.lbl_feedback.configure(text="")
+        Botao(self.area, "Jogar novamente", self.novo, bg=DESTAQUE).pack()

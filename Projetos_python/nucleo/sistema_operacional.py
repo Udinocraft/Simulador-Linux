@@ -1,74 +1,112 @@
+import queue
 import time
+import traceback
 
 from nucleo.cores import Cores
 from nucleo.sistema_arquivos import SistemaArquivos
-from aplicativos.navegador import Navegador
-from aplicativos.terminal import Terminal
 from aplicativos.calendario import Calendario
+from aplicativos.navegador import Navegador
 from aplicativos.pastas import Pastas
 from aplicativos.relogio import Relogio
+from aplicativos.terminal import Terminal
+from interface.area_trabalho import AreaTrabalho
+from interface.tela_login import TelaLogin
 
 
 class SistemaOperacional:
-    def __init__(self, senha_final):
+    """Estado global da sessão + controle das telas (login / área de trabalho) e janelas."""
+
+    APLICATIVOS = {
+        "pastas": Pastas,
+        "navegador": Navegador,
+        "terminal": Terminal,
+        "calendario": Calendario,
+    }
+
+    def __init__(self, senha_final, root):
         self.senha_final = senha_final
+        self.root = root
         self.usuario = "usuario"
         self.hostname = "linux-pc"
         self.inicio_sessao = time.time()
         self.tema_cor = Cores.CIANO
         self.historico_comandos = []
         self.arquivos = SistemaArquivos()
+        self.relogio = Relogio()
+        self.janelas = {}
+        self.tela = None
+        self._fila_ui = queue.Queue()
+        self.root.after(20, self._bombear)
 
+    # ------------------------------------------------ ponte thread -> Tkinter
+    def ui(self, funcao, *args, **kwargs):
+        """Agenda `funcao` para rodar na thread da interface (seguro chamar de qualquer thread)."""
+        self._fila_ui.put((funcao, args, kwargs))
+
+    def _bombear(self):
+        try:
+            while True:
+                funcao, args, kwargs = self._fila_ui.get_nowait()
+                try:
+                    funcao(*args, **kwargs)
+                except Exception:  # noqa: BLE001 - um erro de UI não pode parar a fila
+                    traceback.print_exc()
+        except queue.Empty:
+            pass
+        finally:
+            try:
+                self.root.after(20, self._bombear)
+            except Exception:  # noqa: BLE001 - janela principal já destruída
+                pass
+
+    # ---------------------------------------------------------------- sessão
     def formatar_uptime(self):
         segundos = int(time.time() - self.inicio_sessao)
         horas, resto = divmod(segundos, 3600)
         minutos, seg = divmod(resto, 60)
         return f"{horas}h {minutos}m {seg}s"
 
+    def _mostrar(self, classe):
+        if self.tela is not None:
+            self.tela.destroy()
+        self.tela = classe(self.root, self)
+        self.tela.pack(fill="both", expand=True)
+
     def autenticacao(self):
-        print(f"\n{Cores.CIANO}---- TELA DE LOGIN ----{Cores.RESET}")
-        for i in range(5):
-            try:
-                tentativa = input(f"Tentativa {i+1}/5 - Informe sua senha: ")
-                if tentativa == self.senha_final:
-                    print(f"\n{Cores.VERDE}Acesso concedido!{Cores.RESET}")
-                    self.linux()
-                    break
-                print(f"{Cores.VERMELHO}Senha incorreta, tente novamente.{Cores.RESET}")
-            except KeyboardInterrupt:
-                print("\nUsuário saiu.")
-                return
-        else:
-            print(f"\n{Cores.VERMELHO}Você excedeu o limite de tentativas.{Cores.RESET}")
+        """Tela de login (5 tentativas; ao estourar, fica vermelha e o programa fecha)."""
+        self._mostrar(TelaLogin)
 
     def linux(self):
-        while True:
-            print(f"\n{Cores.CIANO}---- LINUX ----{Cores.RESET}\n")
-            print("1 - Bloquear sessão / Voltar ao login")
-            print("2 - Navegador")
-            print("3 - Terminal")
-            print("4 - Calendário")
-            print("5 - Pastas")
-            print("6 - Relógio")
+        """Área de trabalho."""
+        self._mostrar(AreaTrabalho)
 
-            try:
-                opcao = int(input("Escolha uma opção: "))
-                if opcao == 1:
-                    break
-                elif opcao == 2:
-                    Navegador(self).executar()
-                elif opcao == 3:
-                    Terminal(self).executar()
-                elif opcao == 4:
-                    Calendario().executar()
-                elif opcao == 5:
-                    Pastas().executar()
-                elif opcao == 6:
-                    Relogio().executar()
-                else:
-                    print("Opção inválida!")
-            except ValueError:
-                print("Por favor, digite um número válido.")
-            except KeyboardInterrupt:
-                print("\nUsuário saiu.")
-                break
+    def bloquear(self):
+        for janela in list(self.janelas.values()):
+            janela.fechar()
+        self.autenticacao()
+
+    def sair(self):
+        self.root.destroy()
+
+    # -------------------------------------------------------------- janelas
+    def abrir_app(self, nome, **opcoes):
+        janela = self.janelas.get(nome)
+        if janela is not None and janela.winfo_exists():
+            janela.deiconify()
+            janela.lift()
+            janela.focus_force()
+            if opcoes.get("pagina") and hasattr(janela, "ir"):
+                janela.ir(opcoes["pagina"])
+            return janela
+        antes = set(self.root.winfo_children())
+        try:
+            janela = self.APLICATIVOS[nome](self, **opcoes)
+        except Exception as erro:  # noqa: BLE001
+            traceback.print_exc()
+            for w in set(self.root.winfo_children()) - antes:   # remove a janela pela metade
+                w.destroy()
+            from tkinter import messagebox
+            messagebox.showerror("Erro", f"Não foi possível abrir '{nome}':\n{erro!r}")
+            return None
+        self.janelas[nome] = janela
+        return janela

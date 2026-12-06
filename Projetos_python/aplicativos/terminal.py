@@ -1,350 +1,288 @@
-import random
-import time
-from datetime import datetime
+"""Terminal gráfico (Tkinter): emula um terminal dentro de um widget Text.
 
-from nucleo.cores import Cores
-from aplicativos.calculadora import Calculadora
-from jogos.plataforma import PlataformaJogos
+- Os comandos rodam numa thread de trabalho (nmap/ping não travam a janela).
+- A saída passa por um interpretador de cores ANSI.
+- CTRL+C interrompe o comando em execução, CTRL+L limpa, TAB completa, setas navegam no histórico.
+"""
+import contextlib
+import io
+import os
+import queue
+import re
+import threading
+import tkinter as tk
+
+from aplicativos.comandos import InterpretadorComandos
+from interface.janela import JanelaApp
+from interface.tema import fonte_mono
+from nucleo import pynmap
+
+ANSI = re.compile(r"\x1b\[([0-9;]*)([A-Za-z])")
+LIMPAR = "\x1b[H\x1b[J"
+CORES_ANSI = {
+    "30": "#555555", "31": "#e0554f", "32": "#4ade80", "33": "#e5c07b", "34": "#6aa0ff",
+    "35": "#d58bf0", "36": "#56d4e0", "37": "#e6e6e6",
+    "90": "#8a8f98", "91": "#ff6b6b", "92": "#5af78e", "93": "#f3f99d", "94": "#7aa7ff",
+    "95": "#ff92df", "96": "#9aedfe", "97": "#ffffff", "2": "#8a8f98",
+}
+MODIFICADORES = {"Shift_L", "Shift_R", "Control_L", "Control_R", "Alt_L", "Alt_R", "Caps_Lock",
+                 "Meta_L", "Meta_R", "Super_L", "Super_R", "Prior", "Next"}
+MAX_LINHAS = 4000
 
 
-class Terminal:
+class _Saida:
+    """Substitui sys.stdout durante um comando: manda o texto para a janela, na ordem."""
+
+    def __init__(self, destino):
+        self.destino = destino
+
+    def write(self, texto):
+        if texto:
+            self.destino(texto)
+        return len(texto)
+
+    def flush(self):
+        pass
+
+    def isatty(self):
+        return False
+
+
+class Terminal(JanelaApp):
     def __init__(self, sistema):
-        self.sistema = sistema
-        self.fs = sistema.arquivos
-        self.comandos = {
-            "help": self.cmd_help,
-            "pwd": self.cmd_pwd,
-            "ls": self.cmd_ls,
-            "cd": self.cmd_cd,
-            "mkdir": self.cmd_mkdir,
-            "touch": self.cmd_touch,
-            "cat": self.cmd_cat,
-            "echo": self.cmd_echo,
-            "rm": self.cmd_rm,
-            "date": self.cmd_date,
-            "whoami": self.cmd_whoami,
-            "uname": self.cmd_uname,
-            "uptime": self.cmd_uptime,
-            "history": self.cmd_history,
-            "theme": self.cmd_theme,
-            "passwd": self.cmd_passwd,
-            "sudo": self.cmd_sudo,
-            "ifconfig": self.cmd_ifconfig,
-            "ip": self.cmd_ifconfig,
-            "ping": self.cmd_ping,
-            "nmap": self.cmd_nmap,
-            "matrix": self.cmd_matrix,
-            "clear": self.cmd_clear,
-            "calc": self.cmd_calc,
-            "jogos": self.cmd_jogos,
-            "neofetch": self.cmd_neofetch,
-            "fastfetch": self.cmd_neofetch,
-            "fetch": self.cmd_neofetch,
-        }
+        super().__init__(sistema, "terminal", "Terminal", 940, 600, bg="#0c0c0c")
+        self._fechado = False
+        self.fila_entrada = queue.Queue()
+        self.ocupado = False      # um comando está em execução
+        self.lendo = False        # a digitação está liberada (prompt ou pergunta)
+        self.pergunta = False     # a leitura atual vem de perguntar() (passwd, sudo)
+        self.hist_nav, self.pos_nav = [], 0
+        self._cor, self._negrito = None, False
+        self.interp = InterpretadorComandos(sistema, self)
+        self._montar()
 
-    # ------------------------------------------------------------------ loop
-    def _banner(self):
-        cor = self.sistema.tema_cor
-        print(f"""{cor}{Cores.NEGRITO}
-╔══════════════════════════════════════════════════════════════╗
-║  LINUX TERMINAL v2.6  |  Digite 'help' para ver os comandos  ║
-╚══════════════════════════════════════════════════════════════╝{Cores.RESET}""")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.interp.banner()
+        self._escrever(buf.getvalue())
+        self._novo_prompt()
 
-    def _prompt(self):
-        s = self.sistema
-        cor = s.tema_cor
-        caminho_str = "/".join(self.fs.caminho_atual)
-        return (
-            f"{cor}┌──({Cores.NEGRITO}{s.usuario}㉿{s.hostname}{Cores.RESET}"
-            f"{cor})-[{Cores.AZUL}{Cores.NEGRITO}{caminho_str}{Cores.RESET}{cor}]\n"
-            f"└─$ {Cores.RESET}"
-        )
+    # -------------------------------------------------------------- widgets
+    def _montar(self):
+        self.texto = tk.Text(self, bg="#0c0c0c", fg="#e6e6e6", insertbackground="#e6e6e6",
+                             font=fonte_mono(11), wrap="char", bd=0, highlightthickness=0,
+                             padx=10, pady=8, undo=False, cursor="xterm", selectbackground="#264f78")
+        barra = tk.Scrollbar(self, command=self.texto.yview, bg="#1b1b1b", troughcolor="#0c0c0c", bd=0)
+        self.texto.configure(yscrollcommand=barra.set)
+        barra.pack(side="right", fill="y")
+        self.texto.pack(side="left", fill="both", expand=True)
+        self.texto.tag_configure("negrito", font=fonte_mono(11, True))
+        for codigo, cor in CORES_ANSI.items():
+            self.texto.tag_configure("c" + codigo, foreground=cor)
+        self.texto.bind("<Key>", self._tecla)
+        self.texto.bind("<<Paste>>", self._colar)
+        self.texto.bind("<Button-1>", lambda e: self.texto.focus_set())
+        self.texto.focus_set()
 
-    def executar(self):
-        self._banner()
-        while True:
+    # ------------------------------------------------- saída (thread da UI)
+    def _escrever(self, texto):
+        if self._fechado:
+            return
+        texto = texto.replace("\r\n", "\n")
+        for i, trecho in enumerate(texto.split(LIMPAR)):
+            if i > 0:
+                self.texto.delete("1.0", "end")
+            self._escrever_ansi(trecho)
+        self.texto.see("end")
+
+    def _escrever_ansi(self, texto):
+        pos = 0
+        for m in ANSI.finditer(texto):
+            self._inserir(texto[pos:m.start()])
+            if m.group(2) == "m":
+                self._sgr(m.group(1))
+            pos = m.end()
+        self._inserir(texto[pos:])
+
+    def _sgr(self, parametros):
+        for codigo in (parametros or "0").split(";"):
+            codigo = codigo or "0"
+            if codigo == "0":
+                self._cor, self._negrito = None, False
+            elif codigo == "1":
+                self._negrito = True
+            elif codigo in CORES_ANSI:
+                self._cor = codigo
+
+    def _inserir(self, trecho):
+        trecho = trecho.replace("\r", "")
+        if not trecho:
+            return
+        tags = []
+        if self._cor:
+            tags.append("c" + self._cor)
+        if self._negrito:
+            tags.append("negrito")
+        self.texto.insert("end", trecho, tuple(tags))
+        if int(self.texto.index("end-1c").split(".")[0]) > MAX_LINHAS:
+            self.texto.delete("1.0", f"{MAX_LINHAS // 4}.0")
+
+    def _marcar_entrada(self):
+        t = self.texto
+        t.mark_set("entrada", "end-1c")
+        t.mark_gravity("entrada", "left")
+        t.mark_set("insert", "end-1c")
+        t.see("end")
+
+    def _novo_prompt(self):
+        if self._fechado:
+            return
+        self._cor, self._negrito = None, False
+        self._escrever(self.interp.prompt())
+        self._cor, self._negrito = None, False
+        self._marcar_entrada()
+        self.ocupado, self.pergunta, self.lendo = False, False, True
+
+    # ------------------------------------------------------------- teclado
+    def _tecla(self, e):
+        t, k = self.texto, e.keysym
+        # CTRL de verdade gera caractere de controle; AltGr (Ctrl+Alt no Windows) gera caractere imprimível
+        if e.state & 0x4 and not (e.char and e.char.isprintable()):
+            kl = k.lower()
+            if kl == "c":
+                if t.tag_ranges("sel"):
+                    return None                              # copiar
+                self._ctrl_c()
+            elif kl == "l":
+                self._limpar_tela()
+            elif kl == "v":
+                return None
+            return "break"
+        if k in MODIFICADORES:
+            return None
+        if not self.lendo:
+            return "break"
+        if t.compare("insert", "<", "entrada"):
+            t.mark_set("insert", "end-1c")
+        if k in ("Return", "KP_Enter"):
+            self._enviar()
+        elif k in ("BackSpace", "Left"):
+            t.tag_remove("sel", "1.0", "end")
+            if t.compare("insert", "<=", "entrada"):
+                return "break"
+            return None
+        elif k == "Home":
+            t.mark_set("insert", "entrada")
+        elif k == "Up":
+            self._historico(-1)
+        elif k == "Down":
+            self._historico(+1)
+        elif k == "Tab":
+            self._completar()
+        elif k == "Escape":
+            pass
+        else:
+            return None
+        return "break"
+
+    def _colar(self, _e):
+        if self.lendo:
             try:
-                entrada = input(self._prompt()).strip()
-                if not entrada:
-                    continue
+                linha = self.clipboard_get().replace("\r", "").split("\n")[0]
+            except tk.TclError:
+                return "break"
+            self.texto.mark_set("insert", "end-1c")
+            self.texto.insert("insert", linha)
+        return "break"
 
-                self.sistema.historico_comandos.append(entrada)
-                partes = entrada.split()
-                cmd = partes[0].lower()
-                args = partes[1:]
+    def _ctrl_c(self):
+        if self.pergunta:
+            self.pergunta, self.lendo = False, False
+            self._escrever("^C\n")
+            self.fila_entrada.put("")
+        elif self.ocupado:
+            pynmap.CANCEL.set()
+            self._escrever("^C\n")
+        else:
+            self._escrever("^C\n")
+            self._novo_prompt()
 
-                if cmd == "exit":
-                    break
+    def _limpar_tela(self):
+        if self.lendo and not self.pergunta:
+            digitado = self.texto.get("entrada", "end-1c")
+            self.texto.delete("1.0", "end")
+            self._novo_prompt()
+            self.texto.insert("end-1c", digitado)
 
-                handler = self.comandos.get(cmd)
-                if handler:
-                    handler(args)
-                else:
-                    print(f"{Cores.VERMELHO}bash: {cmd}: comando não encontrado. Digite 'help'.{Cores.RESET}")
-            except KeyboardInterrupt:
-                print(f"\n{Cores.AMARELO}Terminal encerrado.{Cores.RESET}")
-                break
-
-    # ------------------------------------------------- navegação e arquivos
-    def cmd_help(self, args):
-        cor = self.sistema.tema_cor
-        print(f"""
-{Cores.NEGRITO}{cor}=== COMANDOS DISPONÍVEIS ==={Cores.RESET}
-{Cores.AMARELO}Navegação & Arquivos:{Cores.RESET}
-  ls [-la]          Lista arquivos e pastas do diretório atual
-  pwd               Mostra o caminho completo atual
-  cd <pasta>        Entra em uma pasta (use 'cd ..' para voltar ou 'cd ~' para home)
-  mkdir <nome>      Cria uma nova pasta
-  touch <arquivo>   Cria um arquivo vazio
-  cat <arquivo>     Exibe o conteúdo de um arquivo
-  echo <txt> > <arq> Escreve texto dentro de um arquivo
-  rm <nome>         Remove um arquivo ou pasta
-
-{Cores.AMARELO}Sistema & Personalização:{Cores.RESET}
-  neofetch / fetch  Mostra informações detalhadas do sistema
-  uname -a          Exibe informações do kernel
-  uptime            Mostra há quanto tempo o sistema está ativo
-  whoami            Exibe o usuário atual
-  passwd            Altera a senha de login da sessão
-  theme <cor>       Muda a cor do terminal (ciano, verde, magenta, azul, amarelo)
-  history           Mostra o histórico de comandos digitados
-  clear             Limpa a tela do terminal
-
-{Cores.AMARELO}Rede & Ferramentas:{Cores.RESET}
-  ifconfig / ip     Exibe interfaces de rede e endereço IP
-  ping <host>       Testa conectividade com um servidor
-  nmap <alvo>       Simula varredura de portas em um alvo
-  matrix            Ativa chuva de caracteres estilo Matrix
-  calc              Abre a calculadora
-  jogos             Abre a plataforma de jogos
-  date              Mostra data e hora atuais
-  exit              Fecha o terminal
-""")
-
-    def cmd_pwd(self, args):
-        caminho = self.fs.caminho_atual
-        extra = "/" + "/".join(caminho[1:]) if len(caminho) > 1 else ""
-        print("/home/" + self.sistema.usuario + extra)
-
-    def cmd_ls(self, args):
-        dir_atual = self.fs.obter_diretorio_atual()
-        mostrar_ocultos = "-a" in args or "-la" in args or "-al" in args
-        detalhado = "-l" in args or "-la" in args or "-al" in args
-
-        itens = list(dir_atual.keys())
-        if not mostrar_ocultos:
-            itens = [i for i in itens if not i.startswith(".")]
-
-        if not itens:
-            print(f"{Cores.CINZA}(diretório vazio){Cores.RESET}")
+    def _historico(self, delta):
+        novo = self.pos_nav + delta
+        if not 0 <= novo <= len(self.hist_nav):
             return
+        self.pos_nav = novo
+        self.texto.delete("entrada", "end-1c")
+        self.texto.insert("end-1c", self.hist_nav[novo] if novo < len(self.hist_nav) else "")
+        self.texto.mark_set("insert", "end-1c")
 
-        for item in itens:
-            if isinstance(dir_atual[item], dict):
-                nome_fmt = f"{Cores.AZUL}{Cores.NEGRITO}{item}/{Cores.RESET}"
-                perm = "drwxr-xr-x"
-            elif item.endswith((".app", ".sh")):
-                nome_fmt = f"{Cores.VERDE}{Cores.NEGRITO}{item}{Cores.RESET}"
-                perm = "-rwxr-xr-x"
-            elif item.endswith((".iso", ".tar.gz", ".zip")):
-                nome_fmt = f"{Cores.VERMELHO}{item}{Cores.RESET}"
-                perm = "-rw-r--r--"
-            else:
-                nome_fmt = item
-                perm = "-rw-r--r--"
-
-            if detalhado:
-                print(f"{Cores.CINZA}{perm}  {self.sistema.usuario}  {Cores.RESET}{nome_fmt}")
-            else:
-                print(nome_fmt, end="   ")
-        if not detalhado:
-            print()
-
-    def cmd_cd(self, args):
-        if not args or args[0] == "~":
-            self.fs.caminho_atual = ["~"]
-        elif args[0] == "..":
-            if len(self.fs.caminho_atual) > 1:
-                self.fs.caminho_atual.pop()
-        else:
-            destino = args[0].rstrip("/")
-            dir_atual = self.fs.obter_diretorio_atual()
-            if destino in dir_atual and isinstance(dir_atual[destino], dict):
-                self.fs.caminho_atual.append(destino)
-            elif destino in dir_atual:
-                print(f"{Cores.VERMELHO}bash: cd: {destino}: Não é um diretório{Cores.RESET}")
-            else:
-                print(f"{Cores.VERMELHO}bash: cd: {destino}: Arquivo ou diretório inexistente{Cores.RESET}")
-
-    def cmd_mkdir(self, args):
-        if not args:
-            print("mkdir: operando faltando")
+    def _completar(self):
+        if self.pergunta:
             return
-        nome = args[0]
-        dir_atual = self.fs.obter_diretorio_atual()
-        if nome in dir_atual:
-            print(f"{Cores.VERMELHO}mkdir: não foi possível criar '{nome}': Arquivo já existe{Cores.RESET}")
-        else:
-            dir_atual[nome] = {}
-            print(f"{Cores.VERDE}Diretório '{nome}' criado.{Cores.RESET}")
-
-    def cmd_touch(self, args):
-        if not args:
-            print("touch: operando de arquivo faltando")
+        atual = self.texto.get("entrada", "end-1c")
+        if not atual or " " in atual:
             return
-        dir_atual = self.fs.obter_diretorio_atual()
-        if args[0] not in dir_atual:
-            dir_atual[args[0]] = ""
+        opcoes = self.interp.completar(atual.lower())
+        if opcoes:
+            comum = os.path.commonprefix(opcoes)
+            self.texto.delete("entrada", "end-1c")
+            self.texto.insert("end-1c", comum + (" " if len(opcoes) == 1 else ""))
 
-    def cmd_cat(self, args):
-        if not args:
-            print("cat: informe o nome do arquivo")
+    # ------------------------------------------------------------ execução
+    def _enviar(self):
+        linha = self.texto.get("entrada", "end-1c")
+        self.texto.insert("end", "\n")
+        self.lendo = False
+        if self.pergunta:                         # resposta de perguntar()
+            self.pergunta = False
+            self.fila_entrada.put(linha)
             return
-        nome = args[0]
-        dir_atual = self.fs.obter_diretorio_atual()
-        if nome not in dir_atual:
-            print(f"{Cores.VERMELHO}cat: {nome}: Arquivo ou diretório inexistente{Cores.RESET}")
-        elif isinstance(dir_atual[nome], dict):
-            print(f"{Cores.VERMELHO}cat: {nome}: É um diretório{Cores.RESET}")
-        else:
-            print(dir_atual[nome] if dir_atual[nome] else f"{Cores.CINZA}(arquivo vazio){Cores.RESET}")
-
-    def cmd_echo(self, args):
-        if ">" in args:
-            idx = args.index(">")
-            texto = " ".join(args[:idx]).strip('"').strip("'")
-            if idx + 1 < len(args):
-                self.fs.obter_diretorio_atual()[args[idx + 1]] = texto
-            else:
-                print("Erro de sintaxe perto de '>'")
-        else:
-            print(" ".join(args).strip('"').strip("'"))
-
-    def cmd_rm(self, args):
-        if not args:
-            print("rm: operando faltando")
+        linha = linha.strip()
+        if not linha:
+            self._novo_prompt()
             return
-        nome = args[0].rstrip("/")
-        dir_atual = self.fs.obter_diretorio_atual()
-        if nome in dir_atual:
-            del dir_atual[nome]
-            print(f"{Cores.AMARELO}'{nome}' removido.{Cores.RESET}")
-        else:
-            print(f"{Cores.VERMELHO}rm: não foi possível remover '{nome}': Arquivo ou diretório inexistente{Cores.RESET}")
+        self.hist_nav.append(linha)
+        self.pos_nav = len(self.hist_nav)
+        self.ocupado = True
+        pynmap.CANCEL.clear()
+        threading.Thread(target=self._trabalhar, args=(linha,), daemon=True).start()
 
-    # ---------------------------------------------------- sistema e tema
-    def cmd_date(self, args):
-        print(datetime.now().strftime("%d/%m/%Y %H:%M:%S"))
-
-    def cmd_whoami(self, args):
-        print(self.sistema.usuario)
-
-    def cmd_uname(self, args):
-        if "-a" in args:
-            print(f"Linux {self.sistema.hostname} 6.11.6-arch1-1 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux")
-        else:
-            print("Linux")
-
-    def cmd_uptime(self, args):
-        print(f" {datetime.now().strftime('%H:%M:%S')} up {self.sistema.formatar_uptime()},  1 user,  load average: 0.14, 0.09, 0.05")
-
-    def cmd_history(self, args):
-        for idx, item in enumerate(self.sistema.historico_comandos, start=1):
-            print(f" {Cores.CINZA}{idx:3d}{Cores.RESET}  {item}")
-
-    def cmd_theme(self, args):
-        temas = {
-            "ciano": Cores.CIANO,
-            "verde": Cores.VERDE,
-            "magenta": Cores.MAGENTA,
-            "azul": Cores.AZUL,
-            "amarelo": Cores.AMARELO,
-        }
-        if args and args[0].lower() in temas:
-            self.sistema.tema_cor = temas[args[0].lower()]
-            print(f"{self.sistema.tema_cor}Tema alterado para {args[0].lower()}!{Cores.RESET}")
-        else:
-            print("Uso: theme <ciano | verde | magenta | azul | amarelo>")
-
-    def cmd_passwd(self, args):
-        nova_senha = input("Digite a nova senha (mínimo 8 caracteres): ").strip()
-        if len(nova_senha) >= 8:
-            self.sistema.senha_final = nova_senha
-            print(f"{Cores.VERDE}passwd: senha atualizada com sucesso.{Cores.RESET}")
-        else:
-            print(f"{Cores.VERMELHO}Senha muito curta! Operação cancelada.{Cores.RESET}")
-
-    def cmd_sudo(self, args):
-        print(f"{Cores.VERMELHO}[sudo] senha para {self.sistema.usuario}: {Cores.RESET}", end="")
-        input()
-        print(f"{Cores.VERMELHO}{self.sistema.usuario} não está no arquivo sudoers. Este incidente será reportado.{Cores.RESET}")
-
-    def cmd_clear(self, args):
-        print("\033[H\033[J", end="")
-
-    def cmd_neofetch(self, args):
-        s = self.sistema
-        c = s.tema_cor
-        print(f"""
-{c}        .---.          {Cores.NEGRITO}{s.usuario}@{s.hostname}{Cores.RESET}
-{c}       /     \\         {Cores.CINZA}----------------{Cores.RESET}
-{c}      | ()_() |        {c}OS:{Cores.RESET} Arch Linux Custom x86_64
-{c}      |  (_)  |        {c}Kernel:{Cores.RESET} 6.11.6-arch1-1
-{c}     /  `---'  \\       {c}Uptime:{Cores.RESET} {s.formatar_uptime()}
-{c}    / /       \\ \\      {c}Packages:{Cores.RESET} 1250 (pacman), 15 (flatpak)
-{c}   / / |     | \\ \\     {c}Shell:{Cores.RESET} bash 5.2.37
-{c}  / /  |     |  \\ \\    {c}WM/DE:{Cores.RESET} Custom Terminal / Python
-{c} ( (   |_____|   ) )   {c}CPU:{Cores.RESET} Ryzen 5 5600GT (12) @ 4.40GHz
-{c}  \\_\\  /     \\  /_/    {c}Memory:{Cores.RESET} 2048MiB / 16384MiB
-{c}    `-'       `-'      {Cores.VERMELHO}███{Cores.VERDE}███{Cores.AMARELO}███{Cores.AZUL}███{Cores.MAGENTA}███{Cores.CIANO}███{Cores.RESET}
-""")
-
-    # --------------------------------------------------- rede e ferramentas
-    def cmd_ifconfig(self, args):
-        print(f"""{Cores.NEGRITO}lo:{Cores.RESET} flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
-        inet 127.0.0.1  netmask 255.0.0.0
-
-{Cores.NEGRITO}wlan0:{Cores.RESET} flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
-        inet {Cores.VERDE}192.168.1.42{Cores.RESET}  netmask 255.255.255.0  broadcast 192.168.1.255
-        ether 00:1a:2b:3c:4d:5e  txqueuelen 1000  (Ethernet)""")
-
-    def cmd_ping(self, args):
-        alvo = args[0] if args else "8.8.8.8"
-        print(f"PING {alvo} ({alvo}) 56(84) bytes de dados.")
-        for seq in range(1, 5):
-            latencia = round(random.uniform(11.2, 28.9), 1)
-            print(f"64 bytes de {alvo}: icmp_seq={seq} ttl=117 tempo={Cores.VERDE}{latencia} ms{Cores.RESET}")
-            time.sleep(0.5)
-        print(f"--- {alvo} estatísticas de ping ---\n4 pacotes transmitidos, 4 recebidos, 0% perda de pacote")
-
-    def cmd_nmap(self, args):
-        alvo = args[0] if args else "192.168.1.1"
-        print(f"Iniciando Nmap 7.95 em {alvo}...")
-        time.sleep(1)
-        print(f"""PORT     STATE SERVICE
-{Cores.VERDE}22/tcp   open  ssh{Cores.RESET}
-{Cores.VERDE}80/tcp   open  http{Cores.RESET}
-{Cores.VERDE}443/tcp  open  https{Cores.RESET}
-{Cores.AMARELO}8080/tcp filtered http-proxy{Cores.RESET}
-Nmap concluído: 1 endereço IP (1 host ativo) escaneado em 1.12 segundos.""")
-
-    def cmd_matrix(self, args):
-        print(f"{Cores.VERDE}Iniciando Matrix (pressione CTRL+C para sair)...{Cores.RESET}")
-        time.sleep(0.7)
-        caracteres = "01アイウエオカキクケコサシスセソタチツテトナニヌネノ"
+    def _trabalhar(self, linha):
+        """Thread de trabalho: stdout vai para a janela via fila (sempre na ordem)."""
+        saida = _Saida(lambda texto: self.sistema.ui(self._escrever, texto))
         try:
-            while True:
-                linha = "".join(
-                    random.choice(caracteres) if random.random() > 0.65 else " "
-                    for _ in range(70)
-                )
-                print(f"{Cores.VERDE}{linha}{Cores.RESET}")
-                time.sleep(0.06)
-        except KeyboardInterrupt:
-            print(f"\n{Cores.RESET}Matrix encerrada.")
+            with contextlib.redirect_stdout(saida):
+                self.interp.executar_linha(linha)
+        finally:
+            self.sistema.ui(self._novo_prompt)
 
-    def cmd_calc(self, args):
-        Calculadora.executar()
+    # --- chamados pelo interpretador (thread de trabalho) ---
+    def perguntar(self, prompt):
+        """Equivalente ao input(): mostra o prompt e bloqueia até o usuário dar Enter."""
+        print(prompt, end="")
+        self.sistema.ui(self._preparar_pergunta)
+        return self.fila_entrada.get()
 
-    def cmd_jogos(self, args):
-        PlataformaJogos(self.sistema).menu()
+    def _preparar_pergunta(self):
+        if self._fechado:
+            return
+        self._cor, self._negrito = None, False
+        self._marcar_entrada()
+        self.pergunta, self.lendo = True, True
+
+    def encerrar(self):
+        self.sistema.ui(self.fechar)
+
+    # -------------------------------------------------------------- fechar
+    def fechar(self):
+        self._fechado = True
+        pynmap.CANCEL.set()
+        self.fila_entrada.put("")
+        super().fechar()
