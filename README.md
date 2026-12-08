@@ -1,10 +1,11 @@
 # 🐧 Linux Simulator
 
-**A Linux-Inspired Operating Environment Simulated with Python**
+**A Linux-Inspired Desktop Environment Developed with Python**
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Project](https://img.shields.io/badge/Project-Linux%20Simulator-2563eb?style=for-the-badge)](https://github.com/Udinocraft/Simulador-Linux)
-[![Interface](https://img.shields.io/badge/Interface-CLI-111827?style=for-the-badge)](https://github.com/Udinocraft/Simulador-Linux)
+[![Interface](https://img.shields.io/badge/Interface-GUI%20%2B%20CLI-16a34a?style=for-the-badge)](#-interface-gráfica)
+[![Network](https://img.shields.io/badge/Network-Py--Nmap-red?style=for-the-badge)](#-integração-py-nmap)
 [![Languages](https://img.shields.io/badge/Languages-PT--BR%20%7C%20EN--UK-16a34a?style=for-the-badge)](#-languages)
 
 ---
@@ -13,45 +14,90 @@
 
 ## 1. Sobre o Projeto
 
-O **Linux Simulator** é um projeto desenvolvido em Python que reproduz, de maneira interativa e educacional, elementos de um ambiente operacional inspirado no Linux.
+O **Linux Simulator** é um projeto educacional desenvolvido em Python que reproduz elementos de um ambiente operacional inspirado no Linux.
 
-A aplicação oferece uma interface de linha de comando (CLI), na qual o usuário pode interagir com um sistema virtual, executar comandos, navegar por diretórios, manipular arquivos e utilizar diferentes ferramentas e funcionalidades.
+Inicialmente desenvolvido como uma aplicação de linha de comando (CLI), o projeto permitia interagir com um sistema virtual, executar comandos, navegar por diretórios, manipular arquivos e utilizar diferentes ferramentas.
 
-O ambiente também disponibiliza aplicações complementares, como navegador, calculadora, calendário, relógio, gerenciador de pastas e uma plataforma de jogos.
+Com sua evolução, recebeu uma interface gráfica (GUI) própria, transformando a experiência de utilização e aproximando o ambiente de um desktop Linux.
 
-O desenvolvimento tem como objetivo aplicar e aprofundar conhecimentos de Python, Programação Orientada a Objetos (POO), estruturas de dados, lógica de programação, tratamento de exceções e organização modular de código.
+A aplicação atualmente reúne:
 
-O projeto passou por uma reorganização estrutural, separando suas funcionalidades em diferentes módulos e diretórios, tornando o código mais organizado, compreensível e preparado para futuras atualizações.
+- Interface gráfica com área de trabalho própria.
+- Sistema de login e bloqueio de sessão.
+- Terminal interativo com comandos personalizados.
+- Integração com Py-Nmap para análise de redes.
+- Navegador com aplicações internas.
+- Calculadora e plataforma de jogos.
+- Calendário e relógios internacionais.
+- Gerenciador de arquivos e diretórios virtuais.
 
-## 2. Funcionalidades
+O desenvolvimento tem como objetivo aplicar conhecimentos de Python, programação orientada a objetos (POO), estruturas de dados, lógica de programação, modularização, desenvolvimento de interfaces gráficas e cibersegurança.
+
+## 2. Interface gráfica
+
+Uma das maiores atualizações do projeto foi a implementação de uma interface gráfica própria utilizando Tkinter.
+
+O ambiente possui uma área de trabalho com papel de parede personalizado, ícones interativos, janelas independentes e aplicações integradas.
+
+### Navegador e ambiente desktop
+
+![Navegador do Linux Simulator](assets/1000107790.png)
+
+### Terminal com integração Py-Nmap
+
+![Terminal do Linux Simulator](assets/1000107789.png)
+
+### Tela de login e bloqueio
+
+![Tela de login do Linux Simulator](assets/1000107787.png)
+
+### Componentes da interface
+
+| Componente | Descrição |
+|---|---|
+| Área de trabalho | Ambiente principal com ícones e papel de parede. |
+| Tela de login | Autenticação por senha. |
+| Bloqueio de sessão | Proteção da sessão por autenticação. |
+| Terminal | Terminal gráfico com comandos personalizados. |
+| Navegador | Aplicação com páginas internas. |
+| Janelas | Execução de aplicações em janelas independentes. |
+| Relógios | Exibição de horários de diferentes regiões. |
+
+## 3. Funcionalidades
 
 | Funcionalidade | Descrição |
 |---|---|
 | 🔐 Autenticação | Sistema de login com validação de senha e limite de tentativas. |
 | 💻 Terminal interativo | Interface CLI com comandos inspirados no Linux. |
+| 🖥️ Interface gráfica | Desktop desenvolvido com Tkinter. |
 | 📁 Sistema de arquivos | Criação, navegação, leitura e remoção de arquivos e diretórios virtuais. |
 | 🎨 Personalização | Alteração das cores do terminal. |
 | 📜 Histórico | Registro dos comandos executados durante a sessão. |
-| 🌐 Ferramentas de rede | Simulações de interfaces, conectividade e varredura de portas. |
-| 🖥️ Informações do sistema | Exibição de informações fictícias do sistema e kernel. |
+| 🌐 Py-Nmap | Varredura TCP e identificação de portas e serviços. |
+| 🔎 Análise de rede | Identificação de informações de portas, serviços e banners disponíveis. |
+| 🖥️ Informações do sistema | Exibição de informações do ambiente simulado. |
 | 🔑 Gerador de senhas | Geração e validação de senhas utilizando o módulo `secrets`. |
 | 🧮 Calculadora | Operações matemáticas básicas. |
-| 🌍 Navegador | Aplicação de navegação simulada. |
-| 🎮 Plataforma de jogos | Jogos interativos acessíveis pelo ambiente. |
+| 🌍 Navegador | Aplicação de navegação com páginas internas. |
+| 🎮 Plataforma de jogos | Cinco jogos interativos. |
 | 📅 Calendário | Exibição de calendários por mês e ano. |
-| 🕐 Relógio | Exibição contínua do horário. |
-| 📂 Gerenciador de pastas | Navegação por áreas virtuais de arquivos e downloads. |
+| 🌎 Relógio internacional | Horários de diferentes regiões do mundo. |
+| 📂 Gerenciador de pastas | Navegação pelas áreas virtuais de arquivos e downloads. |
 | 🟢 Efeito Matrix | Animação textual executada no terminal. |
 
-## 3. Terminal e comandos
+## 4. Terminal e comandos
 
-O terminal é um dos principais componentes do projeto. Ele oferece uma experiência inspirada em distribuições Linux, com prompt personalizado, navegação por diretórios, histórico de comandos e ferramentas simuladas.
+O terminal é um dos principais componentes do projeto.
+
+Sua interface gráfica apresenta um prompt personalizado, saída organizada, histórico de comandos e execução de operações.
+
+Além dos comandos tradicionais simulados, o terminal recebeu integração com o Py-Nmap, permitindo realizar operações reais de análise de portas TCP.
 
 ### Navegação e gerenciamento de arquivos
 
 | Comando | Descrição |
 |---|---|
-| `help` | Exibe a lista de comandos disponíveis. |
+| `help` | Exibe os comandos disponíveis. |
 | `pwd` | Exibe o caminho atual. |
 | `ls` | Lista arquivos e diretórios. |
 | `ls -la` | Exibe arquivos ocultos e informações detalhadas. |
@@ -85,23 +131,129 @@ O terminal é um dos principais componentes do projeto. Ele oferece uma experiê
 
 **Cores disponíveis:** `ciano`, `verde`, `magenta`, `azul` e `amarelo`.
 
-### Rede e ferramentas
+### Rede e Py-Nmap
 
 | Comando | Descrição |
 |---|---|
-| `ifconfig` | Exibe interfaces e configurações de rede fictícias. |
+| `ifconfig` | Exibe informações de rede simuladas. |
 | `ip` | Exibe informações de rede simuladas. |
 | `ping <host>` | Apresenta respostas de conectividade simuladas. |
-| `nmap <alvo>` | Apresenta uma simulação de varredura de portas. |
+| `nmap <alvo>` | Executa uma varredura TCP utilizando o Py-Nmap. |
 | `matrix` | Inicia uma animação de caracteres no terminal. |
 | `calc` | Abre a calculadora. |
 | `jogos` | Abre a plataforma de jogos. |
 
-**Importante:** os comandos de rede não realizam comunicação com hosts reais. As respostas de `ping`, `nmap`, `ifconfig` e `ip` são dados fictícios utilizados para representar visualmente o funcionamento dessas ferramentas.
+**Importante:** os comandos `ifconfig`, `ip` e `ping` representam funcionalidades simuladas. O comando `nmap`, por sua vez, utiliza o módulo Py-Nmap para realizar comunicação e varreduras TCP reais.
 
-O terminal também não executa comandos nativos do Linux ou comandos do sistema operacional hospedeiro.
+## 5. Integração Py-Nmap
 
-## 4. Sistema de arquivos virtual
+Uma das principais atualizações técnicas do Linux Simulator foi a integração do Py-Nmap diretamente ao terminal gráfico.
+
+Anteriormente, as ferramentas de rede apresentavam informações simuladas. Com a nova implementação, o terminal passou a executar varreduras TCP reais.
+
+O módulo foi desenvolvido em Python e integrado ao interpretador de comandos.
+
+### Recursos implementados
+
+- TCP Connect Scan.
+- Identificação de portas abertas.
+- Identificação de portas fechadas.
+- Identificação de portas filtradas.
+- Associação de portas a serviços conhecidos.
+- Detecção de banners e versões quando disponíveis.
+- Identificação do estado do host.
+- Exibição de latência.
+- Configuração de intensidade da varredura.
+- Execução concorrente utilizando threads.
+
+### Exemplo de utilização
+
+```bash
+nmap 127.0.0.1 -p 22,80,8080 -T4
+```
+
+O terminal apresenta um relatório organizado contendo informações sobre o alvo, portas identificadas, serviços, latência e versões detectadas.
+
+### Exemplo de resultado
+
+```text
+Iniciando Py-Nmap
+
+Alvo: 127.0.0.1
+
+PORTA      ESTADO     SERVIÇO
+22/tcp     open       ssh
+80/tcp     open       http
+8080/tcp   closed     http-proxy
+
+Host está ativo.
+
+2 portas abertas.
+1 porta fechada.
+```
+
+*Resultado ilustrativo.*
+
+**Segurança:** utilize o scanner somente em equipamentos próprios, laboratórios ou redes para as quais você possui autorização explícita. As varreduras realizam comunicação real com os alvos.
+
+## 6. Aplicações complementares
+
+Além do terminal, o Linux Simulator disponibiliza diferentes aplicações integradas ao ambiente gráfico.
+
+### 🌍 Navegador
+
+Aplicação gráfica com páginas internas acessíveis pela barra de endereço.
+
+Atualmente disponibiliza:
+
+- Página inicial.
+- Calculadora.
+- Plataforma de jogos.
+
+Os endereços internos utilizam o formato `navegador://`.
+
+### 🧮 Calculadora
+
+Implementa operações matemáticas básicas:
+
+- Adição.
+- Subtração.
+- Multiplicação.
+- Divisão.
+
+### 🎮 Plataforma de jogos
+
+O ambiente possui cinco jogos:
+
+1. Jogo de adivinhação.
+2. Cara ou coroa.
+3. Perguntas e respostas.
+4. Jogo da forca.
+5. Roleta russa simulada.
+
+A roleta russa é exclusivamente uma simulação textual.
+
+### 📅 Calendário
+
+Permite selecionar um mês e um ano para visualizar sua organização.
+
+### 🌎 Relógio internacional
+
+O ambiente disponibiliza horários de diferentes regiões:
+
+| Cidade / Região | País |
+|---|---|
+| Brasília | 🇧🇷 Brasil |
+| Pequim | 🇨🇳 China |
+| Moscou | 🇷🇺 Rússia |
+| Paris | 🇫🇷 França |
+| Washington | 🇺🇸 Estados Unidos |
+
+### 📂 Gerenciador de pastas
+
+Permite navegar pelas áreas virtuais de arquivos e downloads disponibilizadas pelo simulador.
+
+## 7. Sistema de arquivos virtual
 
 O simulador possui um sistema de arquivos próprio, implementado utilizando estruturas de dados do Python.
 
@@ -115,85 +267,28 @@ O ambiente permite:
 - Escrever informações em arquivos.
 - Remover arquivos e diretórios.
 - Visualizar arquivos ocultos.
-- Consultar informações básicas de permissões simuladas.
 
-Os arquivos e diretórios são armazenados em estruturas de dados na memória durante a execução do programa.
+Os arquivos e diretórios são armazenados em estruturas de dados durante a execução do programa.
 
 Portanto, as alterações não representam modificações no sistema de arquivos real do computador.
 
-## 5. Aplicações e ferramentas complementares
+## 8. Arquitetura e organização do código
 
-Além do terminal, o Linux Simulator disponibiliza diferentes aplicações acessíveis pelo ambiente principal.
+O projeto passou por uma reorganização estrutural para separar as responsabilidades de cada componente.
 
-### 🔑 Gerador de senhas
+A arquitetura utiliza módulos independentes para aplicações, jogos e componentes centrais.
 
-Utiliza o módulo `secrets` para gerar senhas aleatórias e verificar critérios de segurança implementados no projeto.
+Com a implementação da interface gráfica, o projeto também passou a contar com componentes responsáveis pela apresentação visual e pelo gerenciamento das aplicações.
 
-A validação considera:
-
-- Letras maiúsculas.
-- Letras minúsculas.
-- Números.
-- Caracteres especiais.
-- Comprimento mínimo definido pelo programa.
-
-### 🧮 Calculadora
-
-Implementa operações matemáticas básicas:
-
-- Adição.
-- Subtração.
-- Multiplicação.
-- Divisão.
-
-Também possui validação de entradas e tratamento de divisão por zero.
-
-### 🌍 Navegador
-
-Aplicação complementar integrada ao ambiente, simulando uma funcionalidade de navegação.
-
-### 🎮 Plataforma de jogos
-
-O ambiente inclui cinco jogos:
-
-1. Jogo de adivinhação.
-2. Cara ou coroa.
-3. Perguntas e respostas.
-4. Jogo da forca.
-5. Roleta russa simulada.
-
-Os jogos utilizam estruturas condicionais, repetição, listas, dicionários e geração de números aleatórios.
-
-A roleta russa é exclusivamente uma simulação textual, sem qualquer interação com armas ou objetos reais.
-
-### 📅 Calendário
-
-Permite selecionar um mês e um ano para visualizar sua organização.
-
-### 🕐 Relógio
-
-Apresenta continuamente a data e o horário.
-
-### 📂 Gerenciador de pastas
-
-Permite navegar pelas áreas virtuais de arquivos e downloads disponibilizadas pelo simulador.
-
-## 6. Arquitetura e organização do código
-
-Uma das atualizações estruturais do projeto foi a reorganização do código em módulos separados.
-
-Anteriormente, diferentes funcionalidades estavam concentradas em uma estrutura menos modular. A nova organização divide o projeto em três diretórios principais:
-
-- `aplicativos/`: reúne as aplicações disponíveis no ambiente.
-- `jogos/`: concentra os jogos da plataforma.
-- `nucleo/`: contém os componentes responsáveis pelo funcionamento central do simulador.
-
-O arquivo `main.py` funciona como ponto de entrada da aplicação.
-
-### Estrutura atual
+### Estrutura do projeto
 
 ```text
 Simulador-Linux/
+│
+├── assets/
+│   ├── 1000107790.png
+│   ├── 1000107789.png
+│   └── 1000107787.png
 │
 ├── Projetos_python/
 │   │
@@ -228,56 +323,62 @@ Simulador-Linux/
 └── README.md
 ```
 
+*Observação: a árvore apresenta a organização dos módulos documentados, não necessariamente todos os arquivos internos da versão atual.*
+
 ### Responsabilidade dos módulos
 
 | Diretório / Arquivo | Responsabilidade |
 |---|---|
-| `main.py` | Inicializa a aplicação e inicia o processo de autenticação. |
-| `aplicativos/` | Agrupa as aplicações e ferramentas do ambiente. |
+| `aplicativos/` | Agrupa as aplicações do ambiente. |
 | `terminal.py` | Gerencia o terminal e seus comandos. |
 | `calculadora.py` | Implementa a calculadora. |
 | `calendario.py` | Implementa o calendário. |
-| `navegador.py` | Implementa o navegador simulado. |
+| `navegador.py` | Implementa o navegador. |
 | `pastas.py` | Gerencia a navegação pelas pastas virtuais. |
 | `relogio.py` | Implementa o relógio. |
 | `jogos/` | Agrupa os jogos disponíveis. |
 | `plataforma.py` | Gerencia o acesso aos jogos. |
-| `nucleo/` | Reúne os componentes centrais do simulador. |
-| `cores.py` | Define os códigos de cores da interface. |
+| `nucleo/` | Reúne os componentes centrais. |
+| `cores.py` | Define os códigos de cores. |
 | `gerador_senha.py` | Gera e valida senhas. |
 | `sistema_arquivos.py` | Implementa o sistema de arquivos virtual. |
-| `sistema_operacional.py` | Controla o ambiente principal, autenticação, sessão e aplicações. |
+| `sistema_operacional.py` | Gerencia o ambiente principal e seus componentes. |
 
-Essa arquitetura permite separar responsabilidades, facilitar a manutenção e tornar futuras expansões mais organizadas.
+## 9. Tecnologias e conceitos utilizados
 
-## 7. Tecnologias e conceitos utilizados
-
-| Tecnologia / Conceito | Aplicação no projeto |
+| Tecnologia / Conceito | Aplicação |
 |---|---|
 | Python 3 | Linguagem principal. |
-| Programação Orientada a Objetos | Organização das funcionalidades em classes. |
-| Modularização | Separação do código em diferentes módulos e diretórios. |
-| Funções e métodos | Separação das operações e responsabilidades. |
-| Estruturas condicionais | Controle de menus, validações e decisões. |
-| Estruturas de repetição | Execução contínua do terminal e aplicações. |
-| Listas e dicionários | Armazenamento e organização de dados. |
-| Tratamento de exceções | Gerenciamento de entradas inválidas e interrupções. |
+| Tkinter | Desenvolvimento da interface gráfica. |
+| Programação Orientada a Objetos | Organização das funcionalidades. |
+| Modularização | Separação do código em módulos. |
+| Threading | Execução concorrente de operações. |
+| Socket | Comunicação TCP e análise de portas. |
+| DNS | Resolução de nomes. |
 | `secrets` | Geração de senhas. |
-| `random` | Mecânicas e resultados dos jogos. |
+| `random` | Mecânicas dos jogos. |
 | `calendar` | Geração de calendários. |
-| `datetime` | Manipulação de data e horário. |
+| `datetime` | Manipulação de datas e horários. |
 | `zoneinfo` | Manipulação de fusos horários. |
-| `time` | Controle de intervalos e efeitos visuais. |
-| CLI | Interface de interação com o usuário. |
+| `time` | Controle de intervalos. |
+| `json` | Organização de dados. |
+| `csv` | Manipulação de dados tabulares. |
+| CLI | Interface de linha de comando. |
+| GUI | Interface gráfica. |
 
-## 8. Como executar
+## 10. Como executar
 
 ### Requisitos
 
 - Python 3.9 ou superior.
-- Terminal compatível com a execução de aplicações Python.
+- Tkinter disponível na instalação do Python.
+- Terminal compatível com aplicações Python.
 
-O projeto utiliza módulos da biblioteca padrão do Python, não exigindo a instalação de dependências externas.
+Caso o Tkinter não esteja instalado em distribuições baseadas em Debian ou Ubuntu:
+
+```bash
+sudo apt install python3-tk
+```
 
 ### Clonar o repositório
 
@@ -294,20 +395,16 @@ cd Simulador-Linux/Projetos_python
 ### Executar
 
 ```bash
-python main.py
-```
-
-Em algumas distribuições, pode ser necessário utilizar:
-
-```bash
 python3 main.py
 ```
 
-Após iniciar, o programa gera uma senha de acesso para a sessão e apresenta a tela de autenticação.
+Ao iniciar, o programa apresenta a tela de autenticação e gera uma senha de acesso para a sessão.
 
-## 9. Relatórios e documentação
+A senha também é apresentada no terminal utilizado para iniciar a aplicação.
 
-O repositório disponibiliza relatórios técnicos em português e inglês, documentando o desenvolvimento do projeto e as tecnologias utilizadas.
+## 11. Relatórios e documentação
+
+O repositório disponibiliza relatórios técnicos em português e inglês, documentando o desenvolvimento e as tecnologias utilizadas.
 
 ### 🇧🇷 Português
 
@@ -317,49 +414,45 @@ O repositório disponibiliza relatórios técnicos em português e inglês, docu
 
 [📄 Linux Simulator Report - EN-GB](Reports/Report_Simulador_Linux_EN-GB.pdf)
 
-Os documentos apresentam o processo de desenvolvimento, as funcionalidades implementadas, as tecnologias utilizadas e os conhecimentos aplicados.
+## 12. Limitações da simulação
 
-## 10. Aprendizados e conhecimentos aplicados
-
-O desenvolvimento e a atualização do Linux Simulator proporcionaram experiência prática em diferentes áreas da programação:
-
-- Desenvolvimento de aplicações em Python.
-- Programação Orientada a Objetos.
-- Modularização e organização de código.
-- Separação de responsabilidades.
-- Construção de interfaces CLI.
-- Manipulação de estruturas de dados.
-- Implementação de sistemas virtuais.
-- Criação de comandos personalizados.
-- Validação de entradas.
-- Tratamento de exceções.
-- Geração de dados aleatórios.
-- Utilização de módulos da biblioteca padrão.
-- Simulação de ferramentas e conceitos do ambiente Linux.
-- Revisão e aprimoramento de código existente.
-- Documentação técnica.
-
-## 11. Limitações da simulação
-
-O Linux Simulator é um ambiente educacional desenvolvido em Python. Apesar de utilizar comandos e elementos inspirados no Linux, existem limitações importantes:
+O Linux Simulator é um ambiente educacional desenvolvido em Python. Apesar de reproduzir elementos de um desktop Linux, existem limitações importantes:
 
 - Não é um sistema operacional real.
+- Não utiliza o kernel Linux para inicialização.
+- Não possui bootloader próprio.
 - Não executa um shell Linux nativo.
-- Não executa comandos diretamente no sistema hospedeiro.
-- O sistema de arquivos é virtual e mantido em memória.
-- As informações de hardware, kernel e sistema são fictícias.
-- As ferramentas de rede apresentam resultados simulados.
-- As funcionalidades não substituem ferramentas reais de administração de sistemas ou análise de redes.
+- O sistema de arquivos virtual não substitui o sistema de arquivos real.
+- Algumas informações de hardware e kernel são fictícias.
+- Algumas ferramentas de rede são simuladas.
+- O Py-Nmap realiza varreduras TCP reais.
+- A interface gráfica depende do Tkinter.
 
-Essas limitações fazem parte da proposta do projeto: reproduzir conceitos de maneira controlada, interativa e didática.
+Essas limitações fazem parte da proposta educacional do projeto.
 
-## 12. Objetivo educacional
+## 13. Objetivos futuros
 
-O Linux Simulator foi desenvolvido com foco no aprendizado de Python, na aplicação de Programação Orientada a Objetos e na compreensão de conceitos relacionados ao ecossistema Linux.
+O projeto possui potencial de expansão para além de um ambiente educacional desenvolvido em Python.
 
-O projeto reúne programação, lógica, estruturas de dados, modularização e conceitos básicos de sistemas operacionais em uma única aplicação.
+Entre as possibilidades futuras estão:
 
-Mais do que reproduzir comandos, sua proposta é demonstrar como diferentes funcionalidades podem ser construídas, organizadas e integradas utilizando Python.
+- Expansão da arquitetura utilizando C, Bash e Python.
+- Desenvolvimento de novas aplicações.
+- Aprimoramento do gerenciamento de arquivos.
+- Integração de ferramentas adicionais de cibersegurança.
+- Desenvolvimento de recursos de administração de sistemas.
+- Estudos sobre o kernel Linux e arquitetura de sistemas operacionais.
+- Pesquisa e desenvolvimento de uma distribuição Linux própria.
+
+A possibilidade de desenvolver uma distribuição independente baseada no kernel Linux representa uma direção futura de pesquisa e evolução do projeto, não uma funcionalidade já implementada.
+
+## 14. Objetivo educacional
+
+O Linux Simulator reúne conhecimentos de desenvolvimento de software, interfaces gráficas, sistemas operacionais, redes e cibersegurança.
+
+Seu desenvolvimento permite explorar como diferentes componentes de um ambiente computacional podem ser projetados, implementados e integrados utilizando programação.
+
+Mais do que simular um terminal, o projeto busca evoluir para um ambiente cada vez mais completo, modular e extensível.
 
 ---
 
@@ -367,45 +460,90 @@ Mais do que reproduzir comandos, sua proposta é demonstrar como diferentes func
 
 ## 1. About the Project
 
-**Linux Simulator** is a Python project that provides an interactive and educational representation of a Linux-inspired operating environment.
+**Linux Simulator** is an educational Python project that recreates elements of a Linux-inspired operating environment.
 
-The application features a Command-Line Interface (CLI), allowing users to interact with a virtual system, execute commands, navigate directories, manage files and access different tools and features.
+Initially developed as a Command-Line Interface (CLI) application, the project allowed users to interact with a virtual system, execute commands, navigate directories, manage files and use different tools.
 
-The environment also includes additional applications such as a browser, calculator, calendar, clock, folder manager and games platform.
+As the project evolved, it received its own Graphical User Interface (GUI), transforming the user experience into a desktop-like environment.
 
-The project was developed to apply and improve knowledge of Python, Object-Oriented Programming (OOP), data structures, programming logic, exception handling and modular code organisation.
+The application currently brings together:
 
-The project has also undergone a structural reorganisation, separating its features into different modules and directories, making the code easier to maintain, understand and expand.
+- A custom graphical desktop.
+- Login and session-locking system.
+- Interactive terminal with custom commands.
+- Py-Nmap integration for network analysis.
+- Browser with internal applications.
+- Calculator and games platform.
+- Calendar and international clocks.
+- Virtual file and directory manager.
 
-## 2. Features
+The project aims to apply knowledge of Python, Object-Oriented Programming (OOP), data structures, programming logic, modularisation, graphical interface development and cybersecurity.
+
+## 2. Graphical Interface
+
+One of the project's major updates was the implementation of its own graphical interface using Tkinter.
+
+The environment features a desktop with a custom wallpaper, interactive icons, independent windows and integrated applications.
+
+### Browser and Desktop Environment
+
+![Linux Simulator Browser](assets/1000107790.png)
+
+### Terminal with Py-Nmap Integration
+
+![Linux Simulator Terminal](assets/1000107789.png)
+
+### Login and Lock Screen
+
+![Linux Simulator Login Screen](assets/1000107787.png)
+
+### Interface Components
+
+| Component | Description |
+|---|---|
+| Desktop | Main environment with icons and wallpaper. |
+| Login screen | Password-based authentication. |
+| Session locking | Protects the session through authentication. |
+| Terminal | Graphical terminal with custom commands. |
+| Browser | Application with internal pages. |
+| Windows | Applications running in independent windows. |
+| Clocks | Displays times from different regions. |
+
+## 3. Features
 
 | Feature | Description |
 |---|---|
 | 🔐 Authentication | Login system with password validation and limited attempts. |
 | 💻 Interactive terminal | CLI featuring Linux-inspired commands. |
+| 🖥️ Graphical interface | Desktop developed using Tkinter. |
 | 📁 File system | Creation, navigation, reading and removal of virtual files and directories. |
 | 🎨 Customisation | Terminal colour customisation. |
 | 📜 Command history | Records commands executed during the session. |
-| 🌐 Network tools | Simulated network interfaces, connectivity and port scanning information. |
-| 🖥️ System information | Displays fictional system and kernel information. |
+| 🌐 Py-Nmap | TCP scanning and identification of ports and services. |
+| 🔎 Network analysis | Identification of port information, services and available banners. |
+| 🖥️ System information | Displays information about the simulated environment. |
 | 🔑 Password generator | Password generation and validation using Python's `secrets` module. |
 | 🧮 Calculator | Basic mathematical operations. |
-| 🌍 Browser | Simulated browsing application. |
-| 🎮 Games platform | Interactive games accessible through the environment. |
-| 📅 Calendar | Displays calendars by month and year. |
-| 🕐 Clock | Continuously displays the time. |
+| 🌍 Browser | Browsing application with internal pages. |
+| 🎮 Games platform | Five interactive games. |
+| 📅 Calendar | Calendar display by month and year. |
+| 🌎 International clock | Time displays for different regions around the world. |
 | 📂 Folder manager | Navigation through virtual file and download directories. |
-| 🟢 Matrix effect | Text-based terminal animation. |
+| 🟢 Matrix effect | Terminal-based animation. |
 
-## 3. Terminal and Commands
+## 4. Terminal and Commands
 
-The terminal is one of the project's main components. It provides an experience inspired by Linux distributions, featuring a customised prompt, directory navigation, command history and simulated tools.
+The terminal is one of the project's main components.
+
+Its graphical interface features a customised prompt, organised output, command history and operation execution.
+
+In addition to simulated traditional commands, the terminal now integrates Py-Nmap, allowing real TCP port analysis operations.
 
 ### Navigation and File Management
 
 | Command | Description |
 |---|---|
-| `help` | Displays the available commands. |
+| `help` | Displays available commands. |
 | `pwd` | Displays the current path. |
 | `ls` | Lists files and directories. |
 | `ls -la` | Displays hidden files and detailed information. |
@@ -414,7 +552,7 @@ The terminal is one of the project's main components. It provides an experience 
 | `cd ~` | Returns to the home directory. |
 | `mkdir <name>` | Creates a directory. |
 | `touch <file>` | Creates an empty file. |
-| `cat <file>` | Displays a file's contents. |
+| `cat <file>` | Displays file contents. |
 | `echo <text> > <file>` | Writes content to a file. |
 | `rm <name>` | Removes a file or directory. |
 
@@ -433,29 +571,115 @@ The terminal is one of the project's main components. It provides an experience 
 | `sudo` | Displays a simulated authorisation response. |
 | `theme <colour>` | Changes the terminal colour. |
 | `history` | Displays the command history. |
-| `clear` | Visually clears the terminal. |
-| `date` | Displays the current date and time. |
+| `clear` | Clears the terminal display. |
+| `date` | Displays the date and time. |
 | `exit` | Exits the terminal. |
 
 **Available colours:** `ciano`, `verde`, `magenta`, `azul` and `amarelo`.
 
-### Network and Tools
+### Network and Py-Nmap
 
 | Command | Description |
 |---|---|
-| `ifconfig` | Displays fictional network interfaces and configuration. |
+| `ifconfig` | Displays simulated network information. |
 | `ip` | Displays simulated network information. |
 | `ping <host>` | Displays simulated connectivity responses. |
-| `nmap <target>` | Displays a simulated port scan. |
+| `nmap <target>` | Performs a TCP scan using Py-Nmap. |
 | `matrix` | Starts a terminal character animation. |
 | `calc` | Opens the calculator. |
 | `jogos` | Opens the games platform. |
 
-**Important:** network commands do not communicate with real hosts. Responses from `ping`, `nmap`, `ifconfig` and `ip` are fictional data used to visually represent how these tools work.
+**Important:** `ifconfig`, `ip` and `ping` are simulated commands. The `nmap` command, however, uses the Py-Nmap module to perform real TCP communication and scans.
 
-The terminal does not execute native Linux commands or commands on the host operating system.
+## 5. Py-Nmap Integration
 
-## 4. Virtual File System
+One of Linux Simulator's major technical updates was the integration of Py-Nmap directly into the graphical terminal.
+
+Previously, network tools displayed simulated information. With the new implementation, the terminal can perform real TCP scans.
+
+The module was developed in Python and integrated into the command interpreter.
+
+### Implemented Features
+
+- TCP Connect Scan.
+- Open port identification.
+- Closed port identification.
+- Filtered port identification.
+- Association of ports with known services.
+- Banner and version detection when available.
+- Host status identification.
+- Latency display.
+- Scan intensity configuration.
+- Concurrent execution using threads.
+
+### Usage Example
+
+```bash
+nmap 127.0.0.1 -p 22,80,8080 -T4
+```
+
+The terminal presents an organised report containing information about the target, detected ports, services, latency and available versions.
+
+**Security:** only scan equipment you own, controlled laboratories or networks for which you have explicit authorisation. Scans involve real communication with the targets.
+
+## 6. Additional Applications
+
+In addition to the terminal, Linux Simulator provides different applications integrated into its graphical environment.
+
+### 🌍 Browser
+
+A graphical application with internal pages accessible through its address bar.
+
+Currently includes:
+
+- Home page.
+- Calculator.
+- Games platform.
+
+Internal addresses use the `navegador://` format.
+
+### 🧮 Calculator
+
+Implements basic mathematical operations:
+
+- Addition.
+- Subtraction.
+- Multiplication.
+- Division.
+
+### 🎮 Games Platform
+
+The environment includes five games:
+
+1. Number guessing game.
+2. Heads or tails.
+3. Questions and answers.
+4. Hangman.
+5. Simulated Russian roulette.
+
+Russian roulette is exclusively a text-based simulation.
+
+### 📅 Calendar
+
+Allows users to select a month and year to view its layout.
+
+### 🌎 International Clock
+
+The environment provides time displays for different regions:
+
+| City / Region | Country |
+|---|---|
+| Brasília | 🇧🇷 Brazil |
+| Beijing | 🇨🇳 China |
+| Moscow | 🇷🇺 Russia |
+| Paris | 🇫🇷 France |
+| Washington | 🇺🇸 United States |
+
+### 📂 Folder Manager
+
+Allows navigation through the virtual file and download directories provided by the simulator.
+
+## 7. Virtual File System
 
 The simulator includes its own file system, implemented using Python data structures.
 
@@ -469,77 +693,28 @@ The environment allows users to:
 - Write information to files.
 - Remove files and directories.
 - Display hidden files.
-- View basic simulated permission information.
 
-Files and directories are stored in data structures in memory while the programme is running.
+Files and directories are stored in data structures while the programme is running.
 
 Therefore, these operations do not modify the computer's actual file system.
 
-## 5. Additional Applications and Tools
+## 8. Architecture and Code Organisation
 
-In addition to the terminal, Linux Simulator provides different applications accessible through the main environment.
+The project has undergone a structural reorganisation to separate the responsibilities of each component.
 
-### 🔑 Password Generator
+The architecture uses independent modules for applications, games and core components.
 
-Uses Python's `secrets` module to generate random passwords and validate implemented security criteria.
+With the implementation of the graphical interface, the project also gained components responsible for visual presentation and application management.
 
-### 🧮 Calculator
-
-Implements basic mathematical operations:
-
-- Addition.
-- Subtraction.
-- Multiplication.
-- Division.
-
-It also includes input validation and division-by-zero handling.
-
-### 🌍 Browser
-
-A complementary application integrated into the environment, simulating browsing functionality.
-
-### 🎮 Games Platform
-
-The environment includes five games:
-
-1. Number guessing game.
-2. Heads or tails.
-3. Questions and answers.
-4. Hangman.
-5. Simulated Russian roulette.
-
-The games use conditional statements, loops, lists, dictionaries and random number generation.
-
-Russian roulette is exclusively a text-based simulation, with no interaction with real weapons or objects.
-
-### 📅 Calendar
-
-Allows users to select a month and year to display its layout.
-
-### 🕐 Clock
-
-Continuously displays the date and time.
-
-### 📂 Folder Manager
-
-Allows navigation through the virtual file and download directories provided by the simulator.
-
-## 6. Architecture and Code Organisation
-
-One of the project's structural updates was the reorganisation of the code into separate modules.
-
-Previously, different features were concentrated in a less modular structure. The new organisation divides the project into three main directories:
-
-- `aplicativos/`: contains the applications available in the environment.
-- `jogos/`: contains the games platform and its games.
-- `nucleo/`: contains the core components responsible for the simulator's operation.
-
-The `main.py` file serves as the application's entry point.
-
-### Current Structure
+### Project Structure
 
 ```text
 Simulador-Linux/
+│
+├── assets/
+│   ├── 1000107790.png
+│   ├── 1000107789.png
+│   └── 1000107787.png
 │
 ├── Projetos_python/
 │   │
@@ -574,56 +749,62 @@ Simulador-Linux/
 └── README.md
 ```
 
+*Note: this tree presents the documented module organisation and may not include every internal file in the current version.*
+
 ### Module Responsibilities
 
 | Directory / File | Responsibility |
 |---|---|
-| `main.py` | Initialises the application and starts authentication. |
-| `aplicativos/` | Groups the environment's applications and tools. |
+| `aplicativos/` | Groups the environment's applications. |
 | `terminal.py` | Manages the terminal and its commands. |
 | `calculadora.py` | Implements the calculator. |
 | `calendario.py` | Implements the calendar. |
-| `navegador.py` | Implements the simulated browser. |
+| `navegador.py` | Implements the browser. |
 | `pastas.py` | Manages navigation through virtual folders. |
 | `relogio.py` | Implements the clock. |
 | `jogos/` | Groups the available games. |
 | `plataforma.py` | Manages access to the games. |
-| `nucleo/` | Contains the simulator's core components. |
-| `cores.py` | Defines the interface colour codes. |
+| `nucleo/` | Contains the core components. |
+| `cores.py` | Defines colour codes. |
 | `gerador_senha.py` | Generates and validates passwords. |
 | `sistema_arquivos.py` | Implements the virtual file system. |
-| `sistema_operacional.py` | Controls the main environment, authentication, session and applications. |
+| `sistema_operacional.py` | Manages the main environment and its components. |
 
-This architecture separates responsibilities, simplifies maintenance and provides a more organised foundation for future development.
-
-## 7. Technologies and Concepts
+## 9. Technologies and Concepts
 
 | Technology / Concept | Application |
 |---|---|
 | Python 3 | Main programming language. |
-| Object-Oriented Programming | Organisation of features into classes. |
-| Modularisation | Separation of code into different modules and directories. |
-| Functions and methods | Separation of operations and responsibilities. |
-| Conditional statements | Menus, validation and decision-making. |
-| Loops | Continuous execution of the terminal and applications. |
-| Lists and dictionaries | Data storage and organisation. |
-| Exception handling | Management of invalid inputs and interruptions. |
+| Tkinter | Graphical interface development. |
+| Object-Oriented Programming | Feature organisation. |
+| Modularisation | Separation of code into modules. |
+| Threading | Concurrent operation execution. |
+| Socket | TCP communication and port analysis. |
+| DNS | Name resolution. |
 | `secrets` | Password generation. |
-| `random` | Game mechanics and outcomes. |
+| `random` | Game mechanics. |
 | `calendar` | Calendar generation. |
 | `datetime` | Date and time handling. |
-| `zoneinfo` | Time zone handling. |
-| `time` | Timing intervals and visual effects. |
-| CLI | User interaction interface. |
+| `zoneinfo` | Time-zone management. |
+| `time` | Timing intervals. |
+| `json` | Data organisation. |
+| `csv` | Tabular data handling. |
+| CLI | Command-line interface. |
+| GUI | Graphical user interface. |
 
-## 8. How to Run
+## 10. How to Run
 
 ### Requirements
 
 - Python 3.9 or later.
+- Tkinter available in the Python installation.
 - A terminal capable of running Python applications.
 
-The project uses Python standard library modules and does not require external dependencies.
+On Debian- and Ubuntu-based distributions, if Tkinter is unavailable:
+
+```bash
+sudo apt install python3-tk
+```
 
 ### Clone the Repository
 
@@ -637,23 +818,19 @@ git clone https://github.com/Udinocraft/Simulador-Linux.git
 cd Simulador-Linux/Projetos_python
 ```
 
-### Run the Programme
-
-```bash
-python main.py
-```
-
-On some distributions, you may need to use:
+### Run
 
 ```bash
 python3 main.py
 ```
 
-After starting, the programme generates a session password and displays the authentication screen.
+When launched, the programme displays the authentication screen and generates a session access password.
 
-## 9. Reports and Documentation
+The password is also displayed in the terminal used to start the application.
 
-The repository provides technical reports in Brazilian Portuguese and English, documenting the development process and technologies used.
+## 11. Reports and Documentation
+
+The repository provides technical reports in Portuguese and English, documenting the development process and technologies used.
 
 ### 🇧🇷 Portuguese
 
@@ -663,54 +840,50 @@ The repository provides technical reports in Brazilian Portuguese and English, d
 
 [📄 Linux Simulator Report - EN-GB](Reports/Report_Simulador_Linux_EN-GB.pdf)
 
-The documents cover the development process, implemented features, technologies and applied knowledge.
+## 12. Simulation Limitations
 
-## 10. Learning Outcomes
-
-The development and revision of Linux Simulator provided practical experience in several programming areas:
-
-- Python application development.
-- Object-Oriented Programming.
-- Modular code organisation.
-- Separation of responsibilities.
-- CLI development.
-- Data structure manipulation.
-- Virtual system implementation.
-- Custom command development.
-- Input validation.
-- Exception handling.
-- Random data generation.
-- Python standard library usage.
-- Simulation of Linux environment tools and concepts.
-- Code review and improvement.
-- Technical documentation.
-
-## 11. Simulation Limitations
-
-Linux Simulator is an educational environment developed in Python. Although it uses commands and elements inspired by Linux, it has several limitations:
+Linux Simulator is an educational environment developed in Python. Although it recreates elements of a Linux desktop, it has several limitations:
 
 - It is not a real operating system.
+- It does not use the Linux kernel for booting.
+- It does not have its own bootloader.
 - It does not execute a native Linux shell.
-- It does not run commands directly on the host operating system.
-- Its file system is virtual and stored in memory.
-- Hardware, kernel and system information is fictional.
-- Network tools display simulated results.
-- Its features do not replace real system administration or network analysis tools.
+- Its virtual file system does not replace the actual file system.
+- Some hardware and kernel information is fictional.
+- Some network tools are simulated.
+- Py-Nmap performs real TCP scans.
+- The graphical interface depends on Tkinter.
 
-These limitations are part of the project's purpose: to represent concepts in a controlled, interactive and educational way.
+These limitations are part of the project's educational purpose.
 
-## 12. Educational Purpose
+## 13. Future Objectives
 
-Linux Simulator was developed to support Python programming education, the practical application of Object-Oriented Programming and the understanding of concepts related to the Linux ecosystem.
+The project has potential to expand beyond a Python-based educational environment.
 
-The project brings together programming, logic, data structures, modularisation and basic operating system concepts in a single application.
+Possible future developments include:
 
-Its purpose goes beyond reproducing commands: it demonstrates how different features can be developed, organised and integrated using Python.
+- Expanding the architecture using C, Bash and Python.
+- Developing additional applications.
+- Improving file management.
+- Integrating additional cybersecurity tools.
+- Developing system administration features.
+- Researching the Linux kernel and operating system architecture.
+- Research and development of an independent Linux distribution.
+
+The possibility of developing an independent distribution based on the Linux kernel represents a future research and development direction, not an already implemented feature.
+
+## 14. Educational Purpose
+
+Linux Simulator brings together knowledge of software development, graphical interfaces, operating systems, networking and cybersecurity.
+
+Its development provides practical experience in designing, implementing and integrating different components of a computing environment.
+
+More than a terminal simulation, the project aims to evolve into an increasingly complete, modular and extensible environment.
 
 ---
 
 **Project:** Linux Simulator  
 **Repository:** [github.com/Udinocraft/Simulador-Linux](https://github.com/Udinocraft/Simulador-Linux)  
-**Author:** CyberMota  
+**Author:** Udinocraft  
 **Language:** Python 3  
-**Purpose:** Educational Linux-inspired environment simulation
+**Purpose:** Educational Linux-inspired environment
