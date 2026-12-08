@@ -10,10 +10,10 @@ except ImportError:  # pragma: no cover
 CIDADES = [
     ("Brasília", "America/Sao_Paulo", -3),
     ("Paris", "Europe/Paris", 1),
-    ("Pequim", "Asia/Shanghai", 8),
-    ("Tóquio", "Asia/Tokyo", 9),
-    ("Moscou", "Europe/Moscow", 3),
-    ("Washington", "America/New_York", -5),
+    ("Pequim (Beijing)", "Asia/Shanghai", 8),
+    ("Tóquio (Tokyo)", "Asia/Tokyo", 9),
+    ("Moscou (Moscow)", "Europe/Moscow", 3),
+    ("Washington, D.C.", "America/New_York", -5),
 ]
 DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
 
