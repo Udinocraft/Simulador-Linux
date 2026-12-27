@@ -27,7 +27,8 @@ A aplicação atualmente reúne:
 - Terminal interativo com comandos personalizados.
 - Integração com Py-Nmap para análise de redes.
 - Navegador com aplicações internas.
-- Calculadora e plataforma de jogos.
+- Calculadora, banco e plataforma de jogos.
+- Interface em sete idiomas, com moeda correspondente a cada país.
 - Calendário e relógios internacionais.
 - Gerenciador de arquivos e diretórios virtuais.
 
@@ -62,6 +63,7 @@ O ambiente possui uma área de trabalho com papel de parede personalizado, ícon
 | Navegador | Aplicação com páginas internas. |
 | Janelas | Execução de aplicações em janelas independentes. |
 | Relógios | Exibição de horários de diferentes regiões. |
+| Configurações | Engrenagem no canto superior direito para escolher o idioma. |
 
 ## 3. Funcionalidades
 
@@ -79,7 +81,10 @@ O ambiente possui uma área de trabalho com papel de parede personalizado, ícon
 | 🔑 Gerador de senhas | Geração e validação de senhas utilizando o módulo `secrets`. |
 | 🧮 Calculadora | Operações matemáticas básicas. |
 | 🌍 Navegador | Aplicação de navegação com páginas internas. |
-| 🎮 Plataforma de jogos | Cinco jogos interativos. |
+| 🏦 Banco | Saldo e extrato na moeda do país do idioma escolhido. |
+| 🎮 Plataforma de jogos | Seis jogos interativos. |
+| 🐍 Loja de skins | Skins da cobrinha compradas com o saldo do banco. |
+| 🈯 Idiomas | Interface em sete idiomas, trocados pela engrenagem. |
 | 📅 Calendário | Exibição de calendários por mês e ano. |
 | 🌎 Relógio internacional | Horários de diferentes regiões do mundo. |
 | 📂 Gerenciador de pastas | Navegação pelas áreas virtuais de arquivos e downloads. |
@@ -137,13 +142,13 @@ Além dos comandos tradicionais simulados, o terminal recebeu integração com o
 |---|---|
 | `ifconfig` | Exibe informações de rede simuladas. |
 | `ip` | Exibe informações de rede simuladas. |
-| `ping <host>` | Apresenta respostas de conectividade simuladas. |
+| `ping <host> [porta]` | Executa um TCP ping real com estatísticas. |
 | `nmap <alvo>` | Executa uma varredura TCP utilizando o Py-Nmap. |
 | `matrix` | Inicia uma animação de caracteres no terminal. |
 | `calc` | Abre a calculadora. |
 | `jogos` | Abre a plataforma de jogos. |
 
-**Importante:** os comandos `ifconfig`, `ip` e `ping` representam funcionalidades simuladas. O comando `nmap`, por sua vez, utiliza o módulo Py-Nmap para realizar comunicação e varreduras TCP reais.
+**Importante:** os comandos `ifconfig` e `ip` representam funcionalidades simuladas. Os comandos `nmap` e `ping`, por sua vez, utilizam o módulo Py-Nmap para realizar comunicação TCP real.
 
 ## 5. Integração Py-Nmap
 
@@ -208,6 +213,7 @@ Atualmente disponibiliza:
 
 - Página inicial.
 - Calculadora.
+- Banco.
 - Plataforma de jogos.
 
 Os endereços internos utilizam o formato `navegador://`.
@@ -221,17 +227,53 @@ Implementa operações matemáticas básicas:
 - Multiplicação.
 - Divisão.
 
+### 🏦 Banco
+
+Página interna (`navegador://banco`) com saldo, país, moeda, salário mínimo e extrato da conta.
+
+- Cada país tem uma conta própria, que começa com o valor do salário mínimo.
+- O idioma escolhido nas configurações define qual conta é exibida.
+- As skins compradas no jogo da cobrinha são descontadas do saldo e aparecem no extrato.
+
+![Banco do Simulador](Reports/imagens/figura-13-banco.png)
+
+### ⚙️ Configurações e idiomas
+
+A engrenagem no canto superior direito da área de trabalho abre a escolha do idioma. A troca é imediata e altera os textos da interface, o formato das datas, a moeda e a conta do banco.
+
+| Idioma | País | Moeda | Salário mínimo no banco |
+|---|---|---|---:|
+| Português (BR) | 🇧🇷 Brasil | Real | R$ 1.743,00 |
+| Inglês americano | 🇺🇸 Estados Unidos | Dólar | $1,160.00 |
+| Inglês britânico | 🇬🇧 Reino Unido | Libra | £2,290.00 |
+| Mandarim | 🇨🇳 China | Yuan | ¥2,740.00 |
+| Japonês | 🇯🇵 Japão | Iene | ¥188,320 |
+| Russo | 🇷🇺 Rússia | Rublo | 28 935,00 ₽ |
+| Alemão | 🇩🇪 Alemanha | Euro | 2.214,33 € |
+
+![Escolha do idioma](Reports/imagens/figura-12-configuracoes-idioma.png)
+
 ### 🎮 Plataforma de jogos
 
-O ambiente possui cinco jogos:
+O ambiente possui seis jogos:
 
 1. Jogo de adivinhação.
 2. Cara ou coroa.
 3. Perguntas e respostas.
 4. Jogo da forca.
 5. Roleta russa simulada.
+6. Jogo da cobrinha.
 
 A roleta russa é exclusivamente uma simulação textual.
+
+#### 🐍 Jogo da cobrinha
+
+- Movimento com as setas ou `W` `A` `S` `D`; `Espaço` pausa e `Enter` reinicia após o fim de jogo.
+- A velocidade aumenta conforme a pontuação, e o recorde da sessão fica registrado.
+- Loja com oito skins: uma gratuita e sete pagas com o saldo do banco.
+- Os preços seguem o poder de compra: cada skin custa uma porcentagem do salário mínimo do país (de 1% a 20%), arredondada na moeda local.
+
+![Jogo da cobrinha](Reports/imagens/figura-15-jogo-da-cobrinha.png)
 
 ### 📅 Calendário
 
@@ -248,6 +290,11 @@ O ambiente disponibiliza horários de diferentes regiões:
 | Moscou | 🇷🇺 Rússia |
 | Paris | 🇫🇷 França |
 | Washington | 🇺🇸 Estados Unidos |
+| Tóquio | 🇯🇵 Japão |
+| Berlim | 🇩🇪 Alemanha |
+| Londres | 🇬🇧 Reino Unido |
+
+![Fusos horários](Reports/imagens/figura-11-fusos-horarios.png)
 
 ### 📂 Gerenciador de pastas
 
@@ -293,26 +340,42 @@ Simulador-Linux/
 ├── Projetos_python/
 │   │
 │   ├── aplicativos/
+│   │   ├── banco.py
 │   │   ├── calculadora.py
 │   │   ├── calendario.py
+│   │   ├── comandos.py
+│   │   ├── configuracoes.py
 │   │   ├── navegador.py
 │   │   ├── pastas.py
 │   │   ├── relogio.py
 │   │   └── terminal.py
 │   │
+│   ├── interface/
+│   │   ├── area_trabalho.py
+│   │   ├── icones.py
+│   │   ├── janela.py
+│   │   ├── tela_login.py
+│   │   └── tema.py
+│   │
 │   ├── jogos/
 │   │   ├── adivinhacao.py
+│   │   ├── base.py
 │   │   ├── cara_ou_coroa.py
+│   │   ├── cobrinha.py
 │   │   ├── forca.py
 │   │   ├── pergunta_resposta.py
 │   │   ├── plataforma.py
 │   │   └── roleta_russa.py
 │   │
 │   ├── nucleo/
+│   │   ├── banco.py
 │   │   ├── cores.py
 │   │   ├── gerador_senha.py
+│   │   ├── idiomas.py
+│   │   ├── pynmap.py
 │   │   ├── sistema_arquivos.py
-│   │   └── sistema_operacional.py
+│   │   ├── sistema_operacional.py
+│   │   └── traducoes.py
 │   │
 │   └── main.py
 │
@@ -331,15 +394,24 @@ Simulador-Linux/
 | Diretório / Arquivo | Responsabilidade |
 |---|---|
 | `aplicativos/` | Agrupa as aplicações do ambiente. |
-| `terminal.py` | Gerencia o terminal e seus comandos. |
+| `terminal.py` | Implementa a janela do terminal. |
+| `comandos.py` | Interpreta os comandos do terminal. |
+| `aplicativos/banco.py` | Implementa a página do banco no navegador. |
+| `configuracoes.py` | Implementa a janela de escolha do idioma. |
 | `calculadora.py` | Implementa a calculadora. |
 | `calendario.py` | Implementa o calendário. |
 | `navegador.py` | Implementa o navegador. |
 | `pastas.py` | Gerencia a navegação pelas pastas virtuais. |
 | `relogio.py` | Implementa o relógio. |
+| `interface/` | Reúne tema, ícones, janelas, tela de login e área de trabalho. |
 | `jogos/` | Agrupa os jogos disponíveis. |
 | `plataforma.py` | Gerencia o acesso aos jogos. |
+| `cobrinha.py` | Implementa o jogo da cobrinha e a loja de skins. |
 | `nucleo/` | Reúne os componentes centrais. |
+| `nucleo/banco.py` | Controla contas, saldos, débitos e preços por poder de compra. |
+| `idiomas.py` | Define idiomas, moedas, salários e formatos de data e dinheiro. |
+| `traducoes.py` | Reúne as traduções da interface. |
+| `pynmap.py` | Implementa o motor de rede Py-Nmap. |
 | `cores.py` | Define os códigos de cores. |
 | `gerador_senha.py` | Gera e valida senhas. |
 | `sistema_arquivos.py` | Implementa o sistema de arquivos virtual. |
@@ -379,6 +451,12 @@ Caso o Tkinter não esteja instalado em distribuições baseadas em Debian ou Ub
 
 ```bash
 sudo apt install python3-tk
+```
+
+No Windows, instale a base de fusos horários para que os relógios considerem o horário de verão:
+
+```bash
+pip install tzdata
 ```
 
 ### Clonar o repositório
@@ -428,6 +506,9 @@ O Linux Simulator é um ambiente educacional desenvolvido em Python. Apesar de r
 - Algumas ferramentas de rede são simuladas.
 - O Py-Nmap realiza varreduras TCP reais.
 - A interface gráfica depende do Tkinter.
+- Saldo, skins, recorde e idioma voltam ao estado inicial quando o programa é fechado.
+- Os comandos e as respostas do terminal permanecem em português em todos os idiomas.
+- O banco é fictício: não há dinheiro real nem conversão entre moedas.
 
 Essas limitações fazem parte da proposta educacional do projeto.
 
@@ -474,7 +555,8 @@ The application currently brings together:
 - Interactive terminal with custom commands.
 - Py-Nmap integration for network analysis.
 - Browser with internal applications.
-- Calculator and games platform.
+- Calculator, bank and games platform.
+- Interface in seven languages, with the matching currency for each country.
 - Calendar and international clocks.
 - Virtual file and directory manager.
 
@@ -509,6 +591,7 @@ The environment features a desktop with a custom wallpaper, interactive icons, i
 | Browser | Application with internal pages. |
 | Windows | Applications running in independent windows. |
 | Clocks | Displays times from different regions. |
+| Settings | Gear in the top-right corner for choosing the language. |
 
 ## 3. Features
 
@@ -526,7 +609,10 @@ The environment features a desktop with a custom wallpaper, interactive icons, i
 | 🔑 Password generator | Password generation and validation using Python's `secrets` module. |
 | 🧮 Calculator | Basic mathematical operations. |
 | 🌍 Browser | Browsing application with internal pages. |
-| 🎮 Games platform | Five interactive games. |
+| 🏦 Bank | Balance and statement in the currency of the selected language's country. |
+| 🎮 Games platform | Six interactive games. |
+| 🐍 Skin shop | Snake skins bought with the bank balance. |
+| 🈯 Languages | Interface in seven languages, switched through the gear. |
 | 📅 Calendar | Calendar display by month and year. |
 | 🌎 International clock | Time displays for different regions around the world. |
 | 📂 Folder manager | Navigation through virtual file and download directories. |
@@ -584,13 +670,13 @@ In addition to simulated traditional commands, the terminal now integrates Py-Nm
 |---|---|
 | `ifconfig` | Displays simulated network information. |
 | `ip` | Displays simulated network information. |
-| `ping <host>` | Displays simulated connectivity responses. |
+| `ping <host> [port]` | Performs a real TCP ping with statistics. |
 | `nmap <target>` | Performs a TCP scan using Py-Nmap. |
 | `matrix` | Starts a terminal character animation. |
 | `calc` | Opens the calculator. |
 | `jogos` | Opens the games platform. |
 
-**Important:** `ifconfig`, `ip` and `ping` are simulated commands. The `nmap` command, however, uses the Py-Nmap module to perform real TCP communication and scans.
+**Important:** `ifconfig` and `ip` are simulated commands. The `nmap` and `ping` commands, however, use the Py-Nmap module to perform real TCP communication.
 
 ## 5. Py-Nmap Integration
 
@@ -635,6 +721,7 @@ Currently includes:
 
 - Home page.
 - Calculator.
+- Bank.
 - Games platform.
 
 Internal addresses use the `navegador://` format.
@@ -648,17 +735,53 @@ Implements basic mathematical operations:
 - Multiplication.
 - Division.
 
+### 🏦 Bank
+
+An internal page (`navegador://banco`) showing the balance, country, currency, minimum wage and account statement.
+
+- Each country has its own account, which starts with the value of the minimum wage.
+- The language chosen in the settings determines which account is displayed.
+- Skins bought in the Snake game are deducted from the balance and listed in the statement.
+
+![Simulator Bank in British English](Reports/imagens/figura-14-banco-em-ingles.png)
+
+### ⚙️ Settings and Languages
+
+The gear in the top-right corner of the desktop opens the language selection. The change is immediate and affects the interface text, date format, currency and bank account.
+
+| Language | Country | Currency | Minimum wage in the bank |
+|---|---|---|---:|
+| Portuguese (BR) | 🇧🇷 Brazil | Real | R$ 1.743,00 |
+| American English | 🇺🇸 United States | Dollar | $1,160.00 |
+| British English | 🇬🇧 United Kingdom | Pound | £2,290.00 |
+| Mandarin | 🇨🇳 China | Yuan | ¥2,740.00 |
+| Japanese | 🇯🇵 Japan | Yen | ¥188,320 |
+| Russian | 🇷🇺 Russia | Rouble | 28 935,00 ₽ |
+| German | 🇩🇪 Germany | Euro | 2.214,33 € |
+
+![Language selection](Reports/imagens/figura-12-configuracoes-idioma.png)
+
 ### 🎮 Games Platform
 
-The environment includes five games:
+The environment includes six games:
 
 1. Number guessing game.
 2. Heads or tails.
 3. Questions and answers.
 4. Hangman.
 5. Simulated Russian roulette.
+6. Snake.
 
 Russian roulette is exclusively a text-based simulation.
+
+#### 🐍 Snake
+
+- Move with the arrow keys or `W` `A` `S` `D`; `Space` pauses and `Enter` restarts after a game over.
+- The speed increases with the score, and the session's best score is recorded.
+- A shop with eight skins: one free and seven paid for with the bank balance.
+- Prices follow purchasing power: each skin costs a percentage of the country's minimum wage (from 1% to 20%), rounded in the local currency.
+
+![Snake game](Reports/imagens/figura-15-jogo-da-cobrinha.png)
 
 ### 📅 Calendar
 
@@ -675,6 +798,11 @@ The environment provides time displays for different regions:
 | Moscow | 🇷🇺 Russia |
 | Paris | 🇫🇷 France |
 | Washington | 🇺🇸 United States |
+| Tokyo | 🇯🇵 Japan |
+| Berlin | 🇩🇪 Germany |
+| London | 🇬🇧 United Kingdom |
+
+![Time zones](Reports/imagens/figura-11-fusos-horarios.png)
 
 ### 📂 Folder Manager
 
@@ -720,26 +848,42 @@ Simulador-Linux/
 ├── Projetos_python/
 │   │
 │   ├── aplicativos/
+│   │   ├── banco.py
 │   │   ├── calculadora.py
 │   │   ├── calendario.py
+│   │   ├── comandos.py
+│   │   ├── configuracoes.py
 │   │   ├── navegador.py
 │   │   ├── pastas.py
 │   │   ├── relogio.py
 │   │   └── terminal.py
 │   │
+│   ├── interface/
+│   │   ├── area_trabalho.py
+│   │   ├── icones.py
+│   │   ├── janela.py
+│   │   ├── tela_login.py
+│   │   └── tema.py
+│   │
 │   ├── jogos/
 │   │   ├── adivinhacao.py
+│   │   ├── base.py
 │   │   ├── cara_ou_coroa.py
+│   │   ├── cobrinha.py
 │   │   ├── forca.py
 │   │   ├── pergunta_resposta.py
 │   │   ├── plataforma.py
 │   │   └── roleta_russa.py
 │   │
 │   ├── nucleo/
+│   │   ├── banco.py
 │   │   ├── cores.py
 │   │   ├── gerador_senha.py
+│   │   ├── idiomas.py
+│   │   ├── pynmap.py
 │   │   ├── sistema_arquivos.py
-│   │   └── sistema_operacional.py
+│   │   ├── sistema_operacional.py
+│   │   └── traducoes.py
 │   │
 │   └── main.py
 │
@@ -758,15 +902,24 @@ Simulador-Linux/
 | Directory / File | Responsibility |
 |---|---|
 | `aplicativos/` | Groups the environment's applications. |
-| `terminal.py` | Manages the terminal and its commands. |
+| `terminal.py` | Implements the terminal window. |
+| `comandos.py` | Interprets the terminal commands. |
+| `aplicativos/banco.py` | Implements the bank page in the browser. |
+| `configuracoes.py` | Implements the language selection window. |
 | `calculadora.py` | Implements the calculator. |
 | `calendario.py` | Implements the calendar. |
 | `navegador.py` | Implements the browser. |
 | `pastas.py` | Manages navigation through virtual folders. |
 | `relogio.py` | Implements the clock. |
+| `interface/` | Contains the theme, icons, windows, login screen and desktop. |
 | `jogos/` | Groups the available games. |
 | `plataforma.py` | Manages access to the games. |
+| `cobrinha.py` | Implements the Snake game and the skin shop. |
 | `nucleo/` | Contains the core components. |
+| `nucleo/banco.py` | Handles accounts, balances, debits and purchasing-power prices. |
+| `idiomas.py` | Defines languages, currencies, wages and date and money formats. |
+| `traducoes.py` | Contains the interface translations. |
+| `pynmap.py` | Implements the Py-Nmap network engine. |
 | `cores.py` | Defines colour codes. |
 | `gerador_senha.py` | Generates and validates passwords. |
 | `sistema_arquivos.py` | Implements the virtual file system. |
@@ -806,6 +959,12 @@ On Debian- and Ubuntu-based distributions, if Tkinter is unavailable:
 
 ```bash
 sudo apt install python3-tk
+```
+
+On Windows, install the time-zone database so that the clocks take daylight saving time into account:
+
+```bash
+pip install tzdata
 ```
 
 ### Clone the Repository
@@ -855,6 +1014,9 @@ Linux Simulator is an educational environment developed in Python. Although it r
 - Some network tools are simulated.
 - Py-Nmap performs real TCP scans.
 - The graphical interface depends on Tkinter.
+- The balance, skins, best score and language are reset when the programme is closed.
+- Terminal commands and responses remain in Portuguese in every language.
+- The bank is fictional: there is no real money or currency conversion.
 
 These limitations are part of the project's educational purpose.
 
