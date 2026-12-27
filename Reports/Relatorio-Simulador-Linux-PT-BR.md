@@ -37,6 +37,12 @@ autor: CyberMota
   - [5.3 Integração com o Py-Nmap](#53-integração-com-o-py-nmap)
   - [5.4 A retirada do comando print](#54-a-retirada-do-comando-print)
   - [5.5 Contagem de linhas com print](#55-contagem-de-linhas-com-print)
+- [Capítulo 6 – Atualização: idiomas, banco e cobrinha](#capítulo-6--atualização-idiomas-banco-e-cobrinha)
+  - [6.1 Novos fusos horários](#61-novos-fusos-horários)
+  - [6.2 Configurações e idiomas](#62-configurações-e-idiomas)
+  - [6.3 Banco e moedas](#63-banco-e-moedas)
+  - [6.4 Jogo da cobrinha e loja de skins](#64-jogo-da-cobrinha-e-loja-de-skins)
+  - [6.5 O que mudou no código](#65-o-que-mudou-no-código)
 
 ---
 
@@ -51,24 +57,25 @@ O **Simulador-Linux** é um programa escrito em Python que reproduz, dentro de u
 <p align="center">
   <img src="imagens/figura-01-tela-de-bloqueio.png" alt="Figura 1 – Tela de bloqueio" width="85%">
 </p>
-<p align="center"><em>Figura 1 – Tela de bloqueio: campo de senha branco com bordas arredondadas e, logo abaixo, a senha gerada (representação a partir do código da interface).</em></p>
+<p align="center"><em>Figura 1 – Tela de bloqueio: campo de senha branco com bordas arredondadas e, logo abaixo, a senha gerada (senha de exemplo).</em></p>
 
 ### 1.2 Funções do simulador
 
 | Módulo | O que faz |
 |---|---|
 | **Tela de bloqueio** | Gera automaticamente uma senha segura de 12 caracteres (maiúsculas, minúsculas, números e símbolos, com o módulo `secrets`). São 5 tentativas; ao errar a quinta, a tela fica vermelha e o programa se encerra sozinho. |
-| **Área de trabalho** | Papel de parede em degradê vermelho e preto, relógio centralizado no topo (clique para trocar o fuso: Brasília, Paris, Pequim, Tóquio, Moscou ou Washington) e ícones de acesso na lateral direita. |
+| **Área de trabalho** | Papel de parede em degradê vermelho e preto, relógio centralizado no topo (clique para trocar o fuso: Brasília, Paris, Pequim, Tóquio, Moscou, Washington, Berlim ou Londres), engrenagem de configurações e ícones de acesso na lateral direita. |
 | **Terminal** | Interpretador com 36 comandos: arquivos (ls, cd, mkdir, touch, cat, echo, rm), sistema (neofetch, uname, uptime, whoami, history, theme, passwd) e rede (nmap, ping, dns, service, target, results, export, config, pynmap). |
 | **Pastas** | Gerenciador gráfico que navega no mesmo sistema de arquivos virtual do terminal: o que se cria com `mkdir` ou `touch` aparece na janela. |
-| **Navegador** | Navegador interno com duas páginas: calculadora (+, −, ×, ÷ com bloqueio de divisão por zero) e plataforma de jogos. |
+| **Navegador** | Navegador interno com três páginas: calculadora (+, −, ×, ÷ com bloqueio de divisão por zero), banco e plataforma de jogos. |
 | **Calendário** | Calendário mensal com escolha de mês e ano, botões de navegação e destaque do dia atual. |
-| **Jogos** | Adivinhação, cara ou coroa, pergunta e resposta, forca e roleta russa. |
+| **Configurações** | Escolha entre sete idiomas, que também definem a moeda e a conta do banco. |
+| **Jogos** | Adivinhação, cara ou coroa, pergunta e resposta, forca, roleta russa e cobrinha. |
 
 <p align="center">
   <img src="imagens/figura-02-area-de-trabalho.png" alt="Figura 2 – Área de trabalho" width="85%">
 </p>
-<p align="center"><em>Figura 2 – Área de trabalho: relógio no topo, botão de bloqueio e ícones de Pastas, Navegador, Terminal e Calendário (representação a partir do código da interface).</em></p>
+<p align="center"><em>Figura 2 – Área de trabalho: relógio no topo, botão de bloqueio, engrenagem de configurações e ícones de Pastas, Navegador, Terminal e Calendário.</em></p>
 
 ### 1.3 Distribuições que inspiraram o projeto
 
@@ -92,6 +99,7 @@ Simulador-Linux/
 │   ├── gerador_senha.py       geração da senha segura
 │   ├── sistema_arquivos.py    sistema de arquivos virtual (em memória)
 │   ├── sistema_operacional.py sessão, telas e janelas
+│   ├── idiomas.py   traducoes.py   banco.py
 │   └── pynmap.py              motor de rede Py-Nmap
 ├── interface/                 aparência (Tkinter)
 │   ├── tema.py   icones.py   janela.py
@@ -100,8 +108,9 @@ Simulador-Linux/
 ├── aplicativos/               programas do sistema
 │   ├── comandos.py            interpretador de comandos
 │   ├── terminal.py   navegador.py   calculadora.py
-│   └── calendario.py   pastas.py   relogio.py
-└── jogos/                     plataforma e os 5 jogos
+│   ├── calendario.py   pastas.py   relogio.py
+│   └── configuracoes.py   banco.py
+└── jogos/                     plataforma e os 6 jogos
 ```
 
 O arquivo de entrada é curto: gera a senha, cria a janela principal e entrega o controle ao sistema.
@@ -115,7 +124,8 @@ O arquivo de entrada é curto: gera a senha, cria a janela principal e entrega o
 
 Por ser uma simulação feita em Python, o projeto tem limites que é importante deixar claros:
 
-- **Sistema de arquivos em memória:** tudo o que é criado no terminal ou nas pastas se perde quando o programa é fechado.
+- **Sistema de arquivos em memória:** tudo o que é criado no terminal ou nas pastas se perde quando o programa é fechado. O mesmo vale para saldo do banco, skins, recorde e idioma.
+- **Terminal só em português:** a troca de idioma não traduz os comandos nem as respostas do terminal.
 - **Comandos imitados:** cada comando é uma função em Python que reproduz o resultado esperado. Não existem processos, permissões reais ou pacotes instalados. O `sudo`, por exemplo, sempre nega o acesso.
 - **Informações do sistema fictícias:** dados como CPU, memória e kernel mostrados pelo `neofetch` são valores fixos, não leituras da máquina.
 - **Conjunto reduzido de comandos:** são 36 comandos, sem pipes (`|`), redirecionamentos além do `echo > arquivo` e scripts.
@@ -235,9 +245,9 @@ A **V1.0** era um programa de console: tudo acontecia no terminal do sistema, co
 | **Entrada e saída** | Menus numéricos com `input()` e `print()`. | Botões, campos e janelas; sem `print` nos aplicativos. |
 | **Ferramentas de rede** | *nmap* e *ping* simulados, com resultados fixos ou aleatórios. | Py-Nmap integrado: varredura TCP real, ping TCP, DNS, consulta de serviços, alvos, exportação e shell próprio. |
 | **Comandos do terminal** | Conjunto básico, com rede simulada. | 36 comandos, execução em segundo plano, cores, histórico, Tab e CTRL+C. |
-| **Aplicativos** | Menus de texto (calculadora, calendário, pastas, relógio, jogos). | Aplicativos gráficos; relógio com 6 fusos; navegador com calculadora e jogos dentro. |
+| **Aplicativos** | Menus de texto (calculadora, calendário, pastas, relógio, jogos). | Aplicativos gráficos; relógio com 8 fusos; navegador com calculadora, banco e jogos dentro; interface em 7 idiomas. |
 | **Pastas** | Telas fixas, sem ligação com o terminal. | Navegam no mesmo sistema de arquivos virtual do terminal. |
-| **Organização** | 3 pacotes (aplicativos, jogos, nucleo), 17 arquivos, 992 linhas. | 4 pacotes (com `interface`), 25 arquivos de código, 2330 linhas, mais o Py-Nmap com 1167 linhas. |
+| **Organização** | 3 pacotes (aplicativos, jogos, nucleo), 17 arquivos, 992 linhas. | 4 pacotes (com `interface`), 30 arquivos de código, 3097 linhas, mais o Py-Nmap com 1167 linhas. |
 
 ### 5.2 Aparência da V2.0
 
@@ -246,12 +256,12 @@ As figuras abaixo mostram as principais janelas da versão atual: o terminal exe
 <p align="center">
   <img src="imagens/figura-04-terminal-nmap.png" alt="Figura 4 – Terminal com uma varredura nmap" width="85%">
 </p>
-<p align="center"><em>Figura 4 – Terminal com uma varredura nmap (exemplo ilustrativo de saída, em 127.0.0.1).</em></p>
+<p align="center"><em>Figura 4 – Terminal com uma varredura nmap (varredura em 127.0.0.1, com serviços locais de demonstração).</em></p>
 
 <p align="center">
   <img src="imagens/figura-05-navegador.png" alt="Figura 5 – Navegador" width="85%">
 </p>
-<p align="center"><em>Figura 5 – Navegador: páginas internas de Calculadora e Plataforma de jogos.</em></p>
+<p align="center"><em>Figura 5 – Navegador: páginas internas de Calculadora, Banco e Plataforma de jogos.</em></p>
 
 <p align="center">
   <img src="imagens/figura-06-calendario.png" alt="Figura 6 – Calendário" width="85%">
@@ -320,4 +330,90 @@ Os *prints* que restaram têm motivo:
 
 > *Observação:* o arquivo `pynmap.py` (49 linhas com print) não entra na comparação, pois não existia na V1.0. Ele continua usando print, que o terminal gráfico captura e exibe na janela. Contando-o, a V2.0 teria 97 linhas com print.
 
-Em resumo, a V2.0 trocou uma saída de texto simples por uma interface completa e acrescentou ferramentas de rede reais, o que aumentou o projeto de 992 para 3497 linhas, incluindo o Py-Nmap, mas deixou o código dos aplicativos mais organizado e sem dependência do console.
+Em resumo, a V2.0 trocou uma saída de texto simples por uma interface completa e acrescentou ferramentas de rede reais, o que aumentou o projeto de 992 para 4264 linhas, incluindo o Py-Nmap, mas deixou o código dos aplicativos mais organizado e sem dependência do console.
+
+---
+
+## Capítulo 6 – Atualização: idiomas, banco e cobrinha
+
+Depois da chegada da interface gráfica, a V2.0 recebeu uma atualização com quatro novidades: mais fusos horários, configurações de idioma, um banco com a moeda de cada país e o jogo da cobrinha com loja de skins.
+
+### 6.1 Novos fusos horários
+
+O relógio da área de trabalho passou de seis para oito cidades, com a entrada de **Berlim (Alemanha)** e **Londres (Reino Unido)**. Os horários usam o módulo `zoneinfo`, que considera o horário de verão. Se a base de fusos não estiver instalada, como pode ocorrer no Windows sem o pacote `tzdata`, o relógio usa um deslocamento fixo.
+
+<p align="center">
+  <img src="imagens/figura-11-fusos-horarios.png" alt="Figura 11 – Fusos horários" width="85%">
+</p>
+<p align="center"><em>Figura 11 – Seleção de fuso horário, agora com Berlim e Londres.</em></p>
+
+### 6.2 Configurações e idiomas
+
+Uma **engrenagem** no canto superior direito da área de trabalho abre a escolha do idioma. São sete opções: português do Brasil, inglês americano, inglês britânico, mandarim, japonês, russo e alemão. A troca é imediata e atinge a área de trabalho, as janelas abertas, os jogos, a tela de bloqueio e o formato das datas.
+
+No código, os textos continuam escritos em português e passam pela função `t()`, de `nucleo/idiomas.py`, que busca a tradução em `nucleo/traducoes.py`. Se um texto não tiver tradução, ele aparece em português, sem interromper o programa. O conteúdo do terminal não é traduzido.
+
+<p align="center">
+  <img src="imagens/figura-12-configuracoes-idioma.png" alt="Figura 12 – Configurações de idioma" width="85%">
+</p>
+<p align="center"><em>Figura 12 – Configurações: escolha do idioma, com o país e a moeda correspondentes.</em></p>
+
+### 6.3 Banco e moedas
+
+O navegador ganhou a página `navegador://banco`, que mostra saldo, país, moeda, salário mínimo e extrato. O idioma define a conta exibida: cada país tem a sua, e ela começa com o salário mínimo definido no projeto. Não há conversão entre moedas, portanto gastar em uma conta não altera as outras.
+
+| Idioma | País | Moeda | Saldo inicial |
+|---|---|---|---:|
+| **Português (BR)** | Brasil | Real | R$ 1.743,00 |
+| **Inglês americano** | Estados Unidos | Dólar | $1,160.00 |
+| **Inglês britânico** | Reino Unido | Libra | £2,290.00 |
+| **Mandarim** | China | Yuan | ¥2,740.00 |
+| **Japonês** | Japão | Iene | ¥188,320 |
+| **Russo** | Rússia | Rublo | 28 935,00 ₽ |
+| **Alemão** | Alemanha | Euro | 2.214,33 € |
+
+Os valores são guardados como números inteiros, em centavos, para evitar erros de arredondamento.
+
+<p align="center">
+  <img src="imagens/figura-13-banco.png" alt="Figura 13 – Banco" width="85%">
+</p>
+<p align="center"><em>Figura 13 – Banco em português, com o extrato após a compra de duas skins.</em></p>
+
+<p align="center">
+  <img src="imagens/figura-14-banco-em-ingles.png" alt="Figura 14 – Banco em inglês britânico" width="85%">
+</p>
+<p align="center"><em>Figura 14 – A mesma página em inglês britânico: textos, data e moeda acompanham o idioma.</em></p>
+
+### 6.4 Jogo da cobrinha e loja de skins
+
+A plataforma passou a ter seis jogos. Na **cobrinha**, o jogador se move com as setas ou WASD, pausa com a barra de espaço e vê a velocidade aumentar conforme a pontuação. Ao lado do tabuleiro fica a loja, com oito skins: a Clássica é gratuita e as demais são pagas com o saldo do banco. Sem saldo suficiente, a compra é recusada. Uma skin comprada pode ser usada em qualquer idioma.
+
+Os preços seguem o **poder de compra**: em vez de converter um valor fixo, cada skin custa uma porcentagem do salário mínimo do país, arredondada na moeda local. Assim, ela pesa praticamente o mesmo no bolso em todos os países.
+
+| Skin | % do salário | Brasil | EUA | Reino Unido | China | Japão | Rússia | Alemanha |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Coral** | 1% | R$ 17,00 | $12.00 | £23.00 | ¥27.00 | ¥1,900 | 290,00 ₽ | 22,00 € |
+| **Neon** | 2% | R$ 35,00 | $23.00 | £46.00 | ¥55.00 | ¥3,800 | 580,00 ₽ | 44,00 € |
+| **Tigre** | 3% | R$ 52,00 | $35.00 | £69.00 | ¥82.00 | ¥5,600 | 870,00 ₽ | 66,00 € |
+| **Gelo** | 5% | R$ 87,00 | $58.00 | £114.00 | ¥137.00 | ¥9,400 | 1 450,00 ₽ | 111,00 € |
+| **Arco-íris** | 8% | R$ 139,00 | $93.00 | £183.00 | ¥219.00 | ¥15,100 | 2 310,00 ₽ | 177,00 € |
+| **Dourada** | 12% | R$ 209,00 | $139.00 | £275.00 | ¥329.00 | ¥22,600 | 3 470,00 ₽ | 266,00 € |
+| **Dragão** | 20% | R$ 349,00 | $232.00 | £458.00 | ¥548.00 | ¥37,700 | 5 790,00 ₽ | 443,00 € |
+
+<p align="center">
+  <img src="imagens/figura-15-jogo-da-cobrinha.png" alt="Figura 15 – Jogo da cobrinha" width="85%">
+</p>
+<p align="center"><em>Figura 15 – Jogo da cobrinha com a skin Arco-íris em uso e a loja ao lado.</em></p>
+
+### 6.5 O que mudou no código
+
+| Arquivo novo | Responsabilidade |
+|---|---|
+| **nucleo/idiomas.py** | Idioma atual, tradução de textos e formatos de data e dinheiro. |
+| **nucleo/traducoes.py** | Tabela com as traduções da interface. |
+| **nucleo/banco.py** | Contas, saldos, débitos e preços por poder de compra. |
+| **aplicativos/banco.py** | Página do banco no navegador. |
+| **aplicativos/configuracoes.py** | Janela de escolha do idioma. |
+| **jogos/cobrinha.py** | Jogo da cobrinha e loja de skins. |
+
+Outros 18 arquivos foram alterados, principalmente para usar as traduções. Sem contar o Py-Nmap, o projeto passou de 24 para 30 arquivos e de 2330 para 3097 linhas. Nenhum `print` novo foi acrescentado.

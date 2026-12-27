@@ -37,6 +37,12 @@ author: CyberMota
   - [5.3 Py-Nmap integration](#53-py-nmap-integration)
   - [5.4 Removal of the print command](#54-removal-of-the-print-command)
   - [5.5 Count of lines with print](#55-count-of-lines-with-print)
+- [Chapter 6 – Update: languages, bank and Snake](#chapter-6--update-languages-bank-and-snake)
+  - [6.1 New time zones](#61-new-time-zones)
+  - [6.2 Settings and languages](#62-settings-and-languages)
+  - [6.3 Bank and currencies](#63-bank-and-currencies)
+  - [6.4 Snake and the skin shop](#64-snake-and-the-skin-shop)
+  - [6.5 What changed in the code](#65-what-changed-in-the-code)
 
 ---
 
@@ -46,29 +52,30 @@ author: CyberMota
 
 **Simulador-Linux** is a program written in Python that reproduces, inside a window, the experience of using a Linux system. When it is run, the user goes through a lock screen with a password, reaches a desktop and can open applications such as a terminal, a browser, a folder manager, a calendar and games, all working inside a single program started by the file `main.py`.
 
-It is a personal study project. It brings together, in one place, programming logic, object-oriented programming, graphical interfaces with Tkinter, concurrency (threads), networking (sockets) and the organisation of code into packages. It needs no external libraries: it uses only Python's standard library. The interface itself is in Portuguese, as the figures in this report show.
+It is a personal study project. It brings together, in one place, programming logic, object-oriented programming, graphical interfaces with Tkinter, concurrency (threads), networking (sockets) and the organisation of code into packages. It needs no external libraries: it uses only Python's standard library. The interface starts in Portuguese, as most figures in this report show, and can be switched to six other languages.
 
 <p align="center">
   <img src="imagens/figura-01-tela-de-bloqueio.png" alt="Figure 1 – Lock screen" width="85%">
 </p>
-<p align="center"><em>Figure 1 – Lock screen: white password field with rounded corners and, just below it, the generated password (representation based on the interface code).</em></p>
+<p align="center"><em>Figure 1 – Lock screen: white password field with rounded corners and, just below it, the generated password (example password).</em></p>
 
 ### 1.2 Features of the simulator
 
 | Module | What it does |
 |---|---|
 | **Lock screen** | Automatically generates a secure 12-character password (upper case, lower case, digits and symbols, using the `secrets` module). There are 5 attempts; on the fifth wrong attempt the screen turns red and the program closes by itself. |
-| **Desktop** | Red and black gradient wallpaper, a clock centred at the top (click it to change the time zone: Brasília, Paris, Beijing, Tokyo, Moscow or Washington) and access icons on the right-hand side. |
+| **Desktop** | Red and black gradient wallpaper, a clock centred at the top (click it to change the time zone: Brasília, Paris, Beijing, Tokyo, Moscow, Washington, Berlin or London), a settings gear and access icons on the right-hand side. |
 | **Terminal** | Interpreter with 36 commands: files (ls, cd, mkdir, touch, cat, echo, rm), system (neofetch, uname, uptime, whoami, history, theme, passwd) and networking (nmap, ping, dns, service, target, results, export, config, pynmap). |
 | **Folders** | Graphical manager that browses the same virtual file system as the terminal: whatever is created with `mkdir` or `touch` appears in the window. |
-| **Browser** | Built-in browser with two pages: a calculator (+, −, ×, ÷, with division by zero blocked) and the games platform. |
+| **Browser** | Built-in browser with three pages: a calculator (+, −, ×, ÷, with division by zero blocked), a bank and the games platform. |
 | **Calendar** | Monthly calendar with month and year selection, navigation buttons and the current day highlighted. |
-| **Games** | Guess the number, heads or tails, question and answer, hangman and Russian roulette. |
+| **Settings** | Choice of seven languages, which also set the currency and the bank account. |
+| **Games** | Guess the number, heads or tails, question and answer, hangman, Russian roulette and Snake. |
 
 <p align="center">
   <img src="imagens/figura-02-area-de-trabalho.png" alt="Figure 2 – Desktop" width="85%">
 </p>
-<p align="center"><em>Figure 2 – Desktop: clock at the top, lock button and icons for Folders, Browser, Terminal and Calendar (representation based on the interface code).</em></p>
+<p align="center"><em>Figure 2 – Desktop: clock at the top, lock button, settings gear and icons for Folders, Browser, Terminal and Calendar.</em></p>
 
 ### 1.3 Distributions that inspired the project
 
@@ -92,6 +99,7 @@ Simulador-Linux/
 │   ├── gerador_senha.py       secure password generation
 │   ├── sistema_arquivos.py    virtual file system (in memory)
 │   ├── sistema_operacional.py session, screens and windows
+│   ├── idiomas.py   traducoes.py   banco.py
 │   └── pynmap.py              Py-Nmap network engine
 ├── interface/                 appearance (Tkinter)
 │   ├── tema.py   icones.py   janela.py
@@ -100,8 +108,9 @@ Simulador-Linux/
 ├── aplicativos/               system programs
 │   ├── comandos.py            command interpreter
 │   ├── terminal.py   navegador.py   calculadora.py
-│   └── calendario.py   pastas.py   relogio.py
-└── jogos/                     platform and the 5 games
+│   ├── calendario.py   pastas.py   relogio.py
+│   └── configuracoes.py   banco.py
+└── jogos/                     platform and the 6 games
 ```
 
 The entry file is short: it generates the password, creates the main window and hands control over to the system.
@@ -115,7 +124,8 @@ The entry file is short: it generates the password, creates the main window and 
 
 Because it is a simulation written in Python, the project has limits that are important to make clear:
 
-- **In-memory file system:** everything created in the terminal or in the folders is lost when the program is closed.
+- **In-memory file system:** everything created in the terminal or in the folders is lost when the program is closed. The same applies to the bank balance, skins, best score and language.
+- **Terminal in Portuguese only:** switching language does not translate the terminal's commands or responses.
 - **Imitated commands:** each command is a Python function that reproduces the expected result. There are no real processes, permissions or installed packages. `sudo`, for example, always denies access.
 - **Fictitious system information:** data such as CPU, memory and kernel shown by `neofetch` are fixed values, not readings from the machine.
 - **Reduced set of commands:** there are 36 commands, with no pipes (`|`), no redirection other than `echo > file`, and no scripts.
@@ -235,9 +245,9 @@ In practice, the working cycle was: the structural code is generated by the AI, 
 | **Input and output** | Numbered menus with `input()` and `print()`. | Buttons, fields and windows; no `print` in the applications. |
 | **Network tools** | *nmap* and *ping* simulated, with fixed or random results. | Py-Nmap integrated: real TCP scan, TCP ping, DNS, service lookup, targets, export and its own shell. |
 | **Terminal commands** | Basic set, with simulated networking. | 36 commands, background execution, colours, history, Tab completion and CTRL+C. |
-| **Applications** | Text menus (calculator, calendar, folders, clock, games). | Graphical applications; clock with 6 time zones; browser with the calculator and games inside. |
+| **Applications** | Text menus (calculator, calendar, folders, clock, games). | Graphical applications; clock with 8 time zones; browser with the calculator, bank and games inside; interface in 7 languages. |
 | **Folders** | Fixed screens, not linked to the terminal. | Browse the same virtual file system as the terminal. |
-| **Organisation** | 3 packages (aplicativos, jogos, nucleo), 17 files, 992 lines. | 4 packages (including `interface`), 25 code files, 2330 lines, plus Py-Nmap with 1167 lines. |
+| **Organisation** | 3 packages (aplicativos, jogos, nucleo), 17 files, 992 lines. | 4 packages (including `interface`), 30 code files, 3097 lines, plus Py-Nmap with 1167 lines. |
 
 ### 5.2 The look of V2.0
 
@@ -246,12 +256,12 @@ The figures below show the main windows of the current version: the terminal run
 <p align="center">
   <img src="imagens/figura-04-terminal-nmap.png" alt="Figure 4 – Terminal with an nmap scan" width="85%">
 </p>
-<p align="center"><em>Figure 4 – Terminal with an nmap scan (illustrative example of output, on 127.0.0.1).</em></p>
+<p align="center"><em>Figure 4 – Terminal with an nmap scan (scan of 127.0.0.1, with local demonstration services).</em></p>
 
 <p align="center">
   <img src="imagens/figura-05-navegador.png" alt="Figure 5 – Browser" width="85%">
 </p>
-<p align="center"><em>Figure 5 – Browser: built-in Calculator and Games platform pages.</em></p>
+<p align="center"><em>Figure 5 – Browser: built-in Calculator, Bank and Games platform pages.</em></p>
 
 <p align="center">
   <img src="imagens/figura-06-calendario.png" alt="Figure 6 – Calendar" width="85%">
@@ -320,4 +330,90 @@ The prints that remain have a reason:
 
 > *Note:* the file `pynmap.py` (49 lines with print) is not part of the comparison, as it did not exist in V1.0. It still uses print, which the graphical terminal captures and shows in the window. Counting it, V2.0 would have 97 lines with print.
 
-In short, V2.0 swapped simple text output for a complete interface and added real networking tools, which grew the project from 992 to 3497 lines, including Py-Nmap, but left the applications' code better organised and independent of the console.
+In short, V2.0 swapped simple text output for a complete interface and added real networking tools, which grew the project from 992 to 4264 lines, including Py-Nmap, but left the applications' code better organised and independent of the console.
+
+---
+
+## Chapter 6 – Update: languages, bank and Snake
+
+After the arrival of the graphical interface, V2.0 received an update with four new features: more time zones, language settings, a bank using each country's currency, and the Snake game with a skin shop.
+
+### 6.1 New time zones
+
+The desktop clock went from six to eight cities, with the addition of **Berlin (Germany)** and **London (United Kingdom)**. Times use the `zoneinfo` module, which takes daylight saving time into account. If the time-zone database is not installed, as can happen on Windows without the `tzdata` package, the clock uses a fixed offset.
+
+<p align="center">
+  <img src="imagens/figura-11-fusos-horarios.png" alt="Figure 11 – Time zones" width="85%">
+</p>
+<p align="center"><em>Figure 11 – Time-zone selection, now with Berlin and London.</em></p>
+
+### 6.2 Settings and languages
+
+A **gear** in the top-right corner of the desktop opens the language selection. There are seven options: Brazilian Portuguese, American English, British English, Mandarin, Japanese, Russian and German. The change is immediate and covers the desktop, open windows, games, lock screen and date format.
+
+In the code, texts are still written in Portuguese and pass through the `t()` function in `nucleo/idiomas.py`, which looks up the translation in `nucleo/traducoes.py`. If a text has no translation, it appears in Portuguese without interrupting the program. The content of the terminal is not translated.
+
+<p align="center">
+  <img src="imagens/figura-12-configuracoes-idioma.png" alt="Figure 12 – Language settings" width="85%">
+</p>
+<p align="center"><em>Figure 12 – Settings: language selection, with the matching country and currency.</em></p>
+
+### 6.3 Bank and currencies
+
+The browser gained the `navegador://banco` page, which shows the balance, country, currency, minimum wage and statement. The language determines the account displayed: each country has its own, and it starts with the minimum wage defined in the project. There is no currency conversion, so spending from one account does not affect the others.
+
+| Language | Country | Currency | Opening balance |
+|---|---|---|---:|
+| **Portuguese (BR)** | Brazil | Real | R$ 1.743,00 |
+| **American English** | United States | Dollar | $1,160.00 |
+| **British English** | United Kingdom | Pound | £2,290.00 |
+| **Mandarin** | China | Yuan | ¥2,740.00 |
+| **Japanese** | Japan | Yen | ¥188,320 |
+| **Russian** | Russia | Rouble | 28 935,00 ₽ |
+| **German** | Germany | Euro | 2.214,33 € |
+
+Amounts are stored as whole numbers, in cents, to avoid rounding errors.
+
+<p align="center">
+  <img src="imagens/figura-13-banco.png" alt="Figure 13 – Bank" width="85%">
+</p>
+<p align="center"><em>Figure 13 – The bank in Portuguese, with the statement after buying two skins.</em></p>
+
+<p align="center">
+  <img src="imagens/figura-14-banco-em-ingles.png" alt="Figure 14 – Bank in British English" width="85%">
+</p>
+<p align="center"><em>Figure 14 – The same page in British English: text, date and currency follow the language.</em></p>
+
+### 6.4 Snake and the skin shop
+
+The platform now has six games. In **Snake**, the player moves with the arrow keys or WASD, pauses with the space bar and sees the speed increase with the score. Next to the board is the shop, with eight skins: Classic is free and the others are paid for with the bank balance. Without enough balance, the purchase is refused. A purchased skin can be used in any language.
+
+Prices follow **purchasing power**: instead of converting a fixed amount, each skin costs a percentage of the country's minimum wage, rounded in the local currency. It therefore weighs practically the same on the player's pocket in every country.
+
+| Skin | % of wage | Brazil | USA | United Kingdom | China | Japan | Russia | Germany |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Coral snake** | 1% | R$ 17,00 | $12.00 | £23.00 | ¥27.00 | ¥1,900 | 290,00 ₽ | 22,00 € |
+| **Neon** | 2% | R$ 35,00 | $23.00 | £46.00 | ¥55.00 | ¥3,800 | 580,00 ₽ | 44,00 € |
+| **Tiger** | 3% | R$ 52,00 | $35.00 | £69.00 | ¥82.00 | ¥5,600 | 870,00 ₽ | 66,00 € |
+| **Ice** | 5% | R$ 87,00 | $58.00 | £114.00 | ¥137.00 | ¥9,400 | 1 450,00 ₽ | 111,00 € |
+| **Rainbow** | 8% | R$ 139,00 | $93.00 | £183.00 | ¥219.00 | ¥15,100 | 2 310,00 ₽ | 177,00 € |
+| **Golden** | 12% | R$ 209,00 | $139.00 | £275.00 | ¥329.00 | ¥22,600 | 3 470,00 ₽ | 266,00 € |
+| **Dragon** | 20% | R$ 349,00 | $232.00 | £458.00 | ¥548.00 | ¥37,700 | 5 790,00 ₽ | 443,00 € |
+
+<p align="center">
+  <img src="imagens/figura-15-jogo-da-cobrinha.png" alt="Figure 15 – Snake game" width="85%">
+</p>
+<p align="center"><em>Figure 15 – Snake with the Rainbow skin in use and the shop alongside.</em></p>
+
+### 6.5 What changed in the code
+
+| New file | Responsibility |
+|---|---|
+| **nucleo/idiomas.py** | Current language, text translation, and date and money formats. |
+| **nucleo/traducoes.py** | Table with the interface translations. |
+| **nucleo/banco.py** | Accounts, balances, debits and purchasing-power prices. |
+| **aplicativos/banco.py** | Bank page in the browser. |
+| **aplicativos/configuracoes.py** | Language selection window. |
+| **jogos/cobrinha.py** | Snake game and skin shop. |
+
+Another 18 files were changed, mainly to use the translations. Not counting Py-Nmap, the project went from 24 to 30 files and from 2330 to 3097 lines. No new `print` was added.
