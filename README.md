@@ -289,7 +289,7 @@ O ambiente disponibiliza horários de diferentes regiões:
 | Pequim | 🇨🇳 China |
 | Moscou | 🇷🇺 Rússia |
 | Paris | 🇫🇷 França |
-| Washington | 🇺🇸 Estados Unidos |
+| Washington, D.C | 🇺🇸 Estados Unidos |
 | Tóquio | 🇯🇵 Japão |
 | Berlim | 🇩🇪 Alemanha |
 | Londres | 🇬🇧 Reino Unido |
@@ -797,7 +797,7 @@ The environment provides time displays for different regions:
 | Beijing | 🇨🇳 China |
 | Moscow | 🇷🇺 Russia |
 | Paris | 🇫🇷 France |
-| Washington | 🇺🇸 United States |
+| Washington, D.C | 🇺🇸 United States |
 | Tokyo | 🇯🇵 Japan |
 | Berlin | 🇩🇪 Germany |
 | London | 🇬🇧 United Kingdom |
