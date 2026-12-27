@@ -317,8 +317,9 @@ Simulador-Linux/
 │   └── main.py
 │
 ├── Reports/
-│   ├── Relatorio_Simulador_Linux_PT-BR.pdf
-│   └── Report_Simulador_Linux_EN-GB.pdf
+│   ├── imagens/
+│   ├── Relatorio-Simulador-Linux-PT-BR.md
+│   └── Report-Simulador-Linux-EN-UK.md
 │
 └── README.md
 ```
@@ -408,11 +409,11 @@ O repositório disponibiliza relatórios técnicos em português e inglês, docu
 
 ### 🇧🇷 Português
 
-[📄 Relatório do Simulador Linux - PT-BR](Reports/Relatorio_Simulador_Linux_PT-BR.pdf)
+[📄 Relatório do Simulador Linux - PT-BR](Reports/Relatorio-Simulador-Linux-PT-BR.md)
 
 ### 🇬🇧 English
 
-[📄 Linux Simulator Report - EN-GB](Reports/Report_Simulador_Linux_EN-GB.pdf)
+[📄 Linux Simulator Report - EN-GB](Reports/Report-Simulador-Linux-EN-UK.md)
 
 ## 12. Limitações da simulação
 
@@ -743,8 +744,9 @@ Simulador-Linux/
 │   └── main.py
 │
 ├── Reports/
-│   ├── Relatorio_Simulador_Linux_PT-BR.pdf
-│   └── Report_Simulador_Linux_EN-GB.pdf
+│   ├── imagens/
+│   ├── Relatorio-Simulador-Linux-PT-BR.md
+│   └── Report-Simulador-Linux-EN-UK.md
 │
 └── README.md
 ```
@@ -834,11 +836,11 @@ The repository provides technical reports in Portuguese and English, documenting
 
 ### 🇧🇷 Portuguese
 
-[📄 Linux Simulator Report - PT-BR](Reports/Relatorio_Simulador_Linux_PT-BR.pdf)
+[📄 Linux Simulator Report - PT-BR](Reports/Relatorio-Simulador-Linux-PT-BR.md)
 
 ### 🇬🇧 English
 
-[📄 Linux Simulator Report - EN-GB](Reports/Report_Simulador_Linux_EN-GB.pdf)
+[📄 Linux Simulator Report - EN-GB](Reports/Report-Simulador-Linux-EN-UK.md)
 
 ## 12. Simulation Limitations
 
