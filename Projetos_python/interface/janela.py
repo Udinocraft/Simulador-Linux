@@ -2,6 +2,7 @@
 import tkinter as tk
 
 from interface.tema import BG_APP
+from nucleo.idiomas import t
 
 
 class JanelaApp(tk.Toplevel):
@@ -9,7 +10,8 @@ class JanelaApp(tk.Toplevel):
         super().__init__(sistema.root)
         self.sistema = sistema
         self.chave = chave
-        self.title(titulo)
+        self.titulo_app = titulo
+        self.title(t(titulo))
         self.configure(bg=bg)
         raiz = sistema.root
         n = len(sistema.janelas)
@@ -17,6 +19,16 @@ class JanelaApp(tk.Toplevel):
         y = raiz.winfo_rooty() + max(0, (raiz.winfo_height() - altura) // 2) + 24 * n
         self.geometry(f"{largura}x{altura}+{x}+{y}")
         self.protocol("WM_DELETE_WINDOW", self.fechar)
+
+    def ao_mudar_idioma(self):
+        """Refaz o conteúdo no novo idioma (cada aplicativo monta os widgets em _montar)."""
+        self.title(t(self.titulo_app))
+        for w in self.winfo_children():
+            w.destroy()
+        self._montar()
+
+    def _montar(self):
+        pass
 
     def fechar(self):
         if self.sistema.janelas.get(self.chave) is self:

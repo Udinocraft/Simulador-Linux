@@ -4,8 +4,14 @@ import tkinter as tk
 
 from interface.tema import BG_APP, BG_CLARO, DESTAQUE, VERDE, Botao, fonte_mono, fonte_ui
 from jogos.base import JogoBase
+from nucleo import idiomas
+from nucleo.idiomas import t
 
-PALAVRAS = ["python", "programacao", "computador", "teclado", "linux", "terminal"]
+PALAVRAS = {
+    "pt": ["python", "programacao", "computador", "teclado", "linux", "terminal"],
+    "en": ["python", "programming", "computer", "keyboard", "linux", "terminal"],   # também usada em zh, ja e ru
+    "de": ["python", "programmierung", "computer", "tastatur", "linux", "terminal"],
+}
 TENTATIVAS = 6
 
 
@@ -35,7 +41,7 @@ class JogoForca(JogoBase):
                       fonte=fonte_ui(11, True))
             b.grid(row=i // 9, column=i % 9, padx=3, pady=3)
             self.teclas[letra] = b
-        Botao(self, "Novo jogo", self.novo, bg=DESTAQUE, pady=5).pack(pady=4)
+        Botao(self, t("Novo jogo"), self.novo, bg=DESTAQUE, pady=5).pack(pady=4)
 
         self.bind("<Key>", lambda e: e.char.isalpha() and self.tentar(e.char.lower()))
         self.bind("<Button-1>", lambda e: self.focus_set())
@@ -43,7 +49,7 @@ class JogoForca(JogoBase):
         self.focus_set()
 
     def novo(self):
-        self.palavra = random.choice(PALAVRAS)
+        self.palavra = random.choice(PALAVRAS.get(idiomas.atual()[:2], PALAVRAS["en"]))
         self.descobertas = ["_"] * len(self.palavra)
         self.restantes = TENTATIVAS
         self.tentadas = set()
@@ -51,7 +57,7 @@ class JogoForca(JogoBase):
         for b in self.teclas.values():
             b.pintar(BG_CLARO)
             b.ativar(True)
-        self.lbl_msg.configure(text="Digite ou clique em uma letra", fg="white")
+        self.lbl_msg.configure(text=t("Digite ou clique em uma letra"), fg="white")
         self._atualizar()
 
     def tentar(self, letra):
@@ -63,23 +69,23 @@ class JogoForca(JogoBase):
                 if l == letra:
                     self.descobertas[i] = letra
             self.teclas[letra].pintar("#1f7a39")
-            self.lbl_msg.configure(text="Boa! A letra está na palavra.", fg=VERDE)
+            self.lbl_msg.configure(text=t("Boa! A letra está na palavra."), fg=VERDE)
         else:
             self.restantes -= 1
             self.teclas[letra].pintar("#7a1a20")
-            self.lbl_msg.configure(text="Letra incorreta!", fg="#ff8a8a")
+            self.lbl_msg.configure(text=t("Letra incorreta!"), fg="#ff8a8a")
         self.teclas[letra].ativar(False)
         if "_" not in self.descobertas:
             self.fim = True
-            self.lbl_msg.configure(text=f"Parabéns! Você acertou a palavra: {self.palavra}", fg=VERDE)
+            self.lbl_msg.configure(text=t("Parabéns! Você acertou a palavra: {palavra}", palavra=self.palavra), fg=VERDE)
         elif self.restantes <= 0:
             self.fim = True
-            self.lbl_msg.configure(text=f"Você perdeu! A palavra era: {self.palavra}", fg="#ff8a8a")
+            self.lbl_msg.configure(text=t("Você perdeu! A palavra era: {palavra}", palavra=self.palavra), fg="#ff8a8a")
         self._atualizar()
 
     def _atualizar(self):
         self.lbl_palavra.configure(text=" ".join(self.descobertas))
-        self.lbl_status.configure(text=f"Tentativas restantes: {self.restantes}")
+        self.lbl_status.configure(text=t("Tentativas restantes: {n}", n=self.restantes))
         self._desenhar(TENTATIVAS - self.restantes)
 
     def _desenhar(self, erros):

@@ -3,6 +3,8 @@
 Todas as funções têm a assinatura  icone(canvas, cx, cy, s=64, tag="")  e desenham o
 ícone centrado em (cx, cy) com lado aproximado `s`.
 """
+import math
+
 from interface.tema import retangulo_arredondado as rr, tamanho_fonte, fonte_mono, fonte_ui
 
 
@@ -78,6 +80,27 @@ def controle(c, cx, cy, s=64, tag=""):
     for dx in (-7, 7):
         c.create_oval(cx + (dx - 3.5) * u, cy + (8 - 3.5) * u, cx + (dx + 3.5) * u, cy + (8 + 3.5) * u,
                       fill="#2c2e36", outline="", tags=tag)
+
+
+def banco(c, cx, cy, s=64, tag=""):
+    u = s / 64
+    pedra, sombra = "#f1ead6", "#b9ad8c"
+    c.create_polygon(cx - 29 * u, cy - 9 * u, cx, cy - 28 * u, cx + 29 * u, cy - 9 * u, fill=pedra, outline=sombra, tags=tag)
+    c.create_oval(cx - 4 * u, cy - 20 * u, cx + 4 * u, cy - 12 * u, fill="#2fa84f", outline="", tags=tag)
+    for dx in (-20, -7, 7, 20):
+        c.create_rectangle(cx + (dx - 3.5) * u, cy - 6 * u, cx + (dx + 3.5) * u, cy + 16 * u, fill=pedra, outline=sombra, tags=tag)
+    c.create_rectangle(cx - 27 * u, cy + 16 * u, cx + 27 * u, cy + 21 * u, fill=pedra, outline=sombra, tags=tag)
+    c.create_rectangle(cx - 31 * u, cy + 21 * u, cx + 31 * u, cy + 27 * u, fill=pedra, outline=sombra, tags=tag)
+
+
+def engrenagem(c, cx, cy, s=64, tag="", cor="white", furo="#1a0b0d"):
+    pontos, dentes = [], 8
+    for i in range(dentes):
+        base = 2 * math.pi * i / dentes
+        for delta, raio in ((-0.27, 0.36), (-0.17, 0.5), (0.17, 0.5), (0.27, 0.36)):
+            pontos += [cx + math.cos(base + delta) * raio * s, cy + math.sin(base + delta) * raio * s]
+    c.create_polygon(pontos, fill=cor, outline="", tags=tag)
+    c.create_oval(cx - 0.16 * s, cy - 0.16 * s, cx + 0.16 * s, cy + 0.16 * s, fill=furo, outline="", tags=tag)
 
 
 def arquivo(c, cx, cy, s=64, tag="", rotulo=""):

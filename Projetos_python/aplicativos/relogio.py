@@ -1,5 +1,9 @@
 """Relógio com fusos horários (usado no topo da área de trabalho)."""
+import unicodedata
 from datetime import datetime, timedelta, timezone
+
+from nucleo import idiomas
+from nucleo.idiomas import t
 
 try:
     from zoneinfo import ZoneInfo
@@ -14,8 +18,16 @@ CIDADES = [
     ("Tóquio (Tokyo)", "Asia/Tokyo", 9),
     ("Moscou (Moscow)", "Europe/Moscow", 3),
     ("Washington, D.C.", "America/New_York", -5),
+    ("Berlim (Berlin)", "Europe/Berlin", 1),
+    ("Londres (London)", "Europe/London", 0),
 ]
 DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
+
+
+def preencher(texto, largura):
+    """Completa com espaços até `largura` colunas (letras chinesas/japonesas ocupam 2 colunas)."""
+    ocupadas = sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in texto)
+    return texto + " " * max(0, largura - ocupadas)
 
 
 def _fuso(nome, reserva):
@@ -47,4 +59,4 @@ class Relogio:
 
     def data_extenso(self):
         a = self.agora()
-        return f"{DIAS[a.weekday()]}, {a:%d/%m/%Y}"
+        return f"{t(DIAS[a.weekday()])}, {idiomas.data(a)}"

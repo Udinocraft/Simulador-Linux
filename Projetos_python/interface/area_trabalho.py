@@ -1,9 +1,10 @@
 """Área de trabalho: papel de parede vermelho/preto, relógio no topo e ícones à direita."""
 import tkinter as tk
 
-from aplicativos.relogio import CIDADES
+from aplicativos.relogio import CIDADES, preencher
 from interface import icones
 from interface.tema import Botao, ZonasCanvas, fonte_mono, fonte_ui, gradiente_diagonal, retangulo_arredondado
+from nucleo.idiomas import t
 
 PAPEL_DE_PAREDE = [(0.0, "#050505"), (0.45, "#3b070d"), (0.8, "#8f0f1b"), (1.0, "#d4202a")]
 ICONES = [("Pastas", "pasta", "pastas"), ("Navegador", "navegador", "navegador"),
@@ -44,10 +45,17 @@ class AreaTrabalho(tk.Frame):
 
         # botão "Bloquear sessão" (canto superior esquerdo)
         forma = retangulo_arredondado(c, 16, 14, 176, 48, 14, fill="#1a0b0d", outline="#ffffff", width=1, tags="bloquear")
-        c.create_text(96, 31, text="Bloquear sessão", fill="white", font=fonte_ui(11, True), tags="bloquear")
+        c.create_text(96, 31, text=t("Bloquear sessão"), fill="white", font=fonte_ui(11, True), tags="bloquear")
         self.zonas.adicionar(16, 14, 176, 48, lambda: self.after(80, self.sistema.bloquear),
                              lambda: c.itemconfigure(forma, fill="#4a0f16"),
                              lambda: c.itemconfigure(forma, fill="#1a0b0d"))
+
+        # engrenagem das configurações (canto superior direito)
+        fundo = retangulo_arredondado(c, w - 58, 12, w - 16, 54, 14, fill="#1a0b0d", outline="#ffffff", width=1)
+        icones.engrenagem(c, w - 37, 33, 28, "engrenagem")
+        self.zonas.adicionar(w - 58, 12, w - 16, 54, lambda: self._abrir("configuracoes"),
+                             lambda: c.itemconfigure(fundo, fill="#4a0f16"),
+                             lambda: c.itemconfigure(fundo, fill="#1a0b0d"))
 
         # relógio centralizado no topo
         cx = w / 2
@@ -62,7 +70,7 @@ class AreaTrabalho(tk.Frame):
         passo = max(92, min(120, (h - 150) / len(ICONES)))
         for i, (rotulo, desenho, app) in enumerate(ICONES):
             y = 110 + i * passo
-            self._icone(i, x, y, rotulo, getattr(icones, desenho), app)
+            self._icone(i, x, y, t(rotulo), getattr(icones, desenho), app)
 
         self._janela_painel = c.create_window(cx, 112, window=self._painel, anchor="n",
                                               state="normal" if self._painel_visivel else "hidden")
@@ -88,11 +96,11 @@ class AreaTrabalho(tk.Frame):
     # ------------------------------------------------------------- relógio
     def _criar_painel(self):
         quadro = tk.Frame(self.canvas, bg="#1a0b0d", highlightbackground="white", highlightthickness=1, padx=10, pady=8)
-        tk.Label(quadro, text="Mudar fuso horário", bg="#1a0b0d", fg="#ffd9dc", font=fonte_ui(10, True)).pack(pady=(0, 6))
+        tk.Label(quadro, text=t("Mudar fuso horário"), bg="#1a0b0d", fg="#ffd9dc", font=fonte_ui(10, True)).pack(pady=(0, 6))
         self._botoes = []
         for i, (nome, _, _) in enumerate(CIDADES):
             b = Botao(quadro, "", lambda i=i: self._escolher(i), bg="#2a1114", fonte=fonte_mono(11),
-                      anchor="w", width=26, pady=4)
+                      anchor="w", width=27, pady=4)
             b.pack(fill="x", pady=1)
             self._botoes.append(b)
         self._atualizar_painel()
@@ -101,7 +109,7 @@ class AreaTrabalho(tk.Frame):
     def _atualizar_painel(self):
         for i, b in enumerate(self._botoes):
             marca = "● " if i == self.relogio.indice else "   "
-            b.configure(text=f"{marca}{CIDADES[i][0]:<12} {self.relogio.hora(i)[:5]}")
+            b.configure(text=f"{marca}{preencher(t(CIDADES[i][0]), 17)}{self.relogio.hora(i)[:5]}")
 
     def _escolher(self, i):
         self.relogio.escolher(i)
@@ -126,7 +134,7 @@ class AreaTrabalho(tk.Frame):
         hora = self.relogio.hora()
         self.canvas.itemconfigure("rel_hora", text=hora)
         self.canvas.itemconfigure("rel_sombra", text=hora)
-        self.canvas.itemconfigure("rel_data", text=f"{self.relogio.cidade}  •  {self.relogio.data_extenso()}")
+        self.canvas.itemconfigure("rel_data", text=f"{t(self.relogio.cidade)}  •  {self.relogio.data_extenso()}")
 
     def _tick(self):
         if not self.winfo_exists():

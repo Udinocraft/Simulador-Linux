@@ -16,6 +16,7 @@ from aplicativos.comandos import InterpretadorComandos
 from interface.janela import JanelaApp
 from interface.tema import fonte_mono
 from nucleo import pynmap
+from nucleo.idiomas import t
 
 ANSI = re.compile(r"\x1b\[([0-9;]*)([A-Za-z])")
 LIMPAR = "\x1b[H\x1b[J"
@@ -276,6 +277,9 @@ class Terminal(JanelaApp):
         self._cor, self._negrito = None, False
         self._marcar_entrada()
         self.pergunta, self.lendo = True, True
+
+    def ao_mudar_idioma(self):
+        self.title(t(self.titulo_app))      # não refaz a janela: pode haver comando em execução
 
     def encerrar(self):
         self.sistema.ui(self.fechar)

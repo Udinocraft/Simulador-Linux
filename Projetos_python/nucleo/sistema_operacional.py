@@ -2,9 +2,13 @@ import queue
 import time
 import traceback
 
+from nucleo import idiomas
+from nucleo.banco import Banco
 from nucleo.cores import Cores
 from nucleo.sistema_arquivos import SistemaArquivos
+from nucleo.idiomas import t
 from aplicativos.calendario import Calendario
+from aplicativos.configuracoes import Configuracoes
 from aplicativos.navegador import Navegador
 from aplicativos.pastas import Pastas
 from aplicativos.relogio import Relogio
@@ -21,6 +25,7 @@ class SistemaOperacional:
         "navegador": Navegador,
         "terminal": Terminal,
         "calendario": Calendario,
+        "configuracoes": Configuracoes,
     }
 
     def __init__(self, senha_final, root):
@@ -33,6 +38,10 @@ class SistemaOperacional:
         self.historico_comandos = []
         self.arquivos = SistemaArquivos()
         self.relogio = Relogio()
+        self.banco = Banco()
+        self.skins_cobra = {"classica"}     # skins já compradas no jogo da cobrinha
+        self.skin_cobra = "classica"        # skin em uso
+        self.recorde_cobra = 0
         self.janelas = {}
         self.tela = None
         self._fila_ui = queue.Queue()
@@ -85,6 +94,16 @@ class SistemaOperacional:
             janela.fechar()
         self.autenticacao()
 
+    def mudar_idioma(self, codigo):
+        """Troca idioma/moeda e atualiza a área de trabalho e as janelas abertas."""
+        if codigo == idiomas.atual():
+            return
+        idiomas.definir(codigo)
+        self.root.title(t("Simulador Linux"))
+        self._mostrar(type(self.tela))
+        for janela in list(self.janelas.values()):
+            janela.ao_mudar_idioma()
+
     def sair(self):
         self.root.destroy()
 
@@ -106,7 +125,7 @@ class SistemaOperacional:
             for w in set(self.root.winfo_children()) - antes:   # remove a janela pela metade
                 w.destroy()
             from tkinter import messagebox
-            messagebox.showerror("Erro", f"Não foi possível abrir '{nome}':\n{erro!r}")
+            messagebox.showerror(t("Erro"), t("Não foi possível abrir '{nome}':", nome=nome) + f"\n{erro!r}")
             return None
         self.janelas[nome] = janela
         return janela

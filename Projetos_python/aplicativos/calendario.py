@@ -5,6 +5,7 @@ from tkinter import ttk
 
 from interface.janela import JanelaApp
 from interface.tema import BG_APP, BG_PAINEL, VERDE, Botao, fonte_ui
+from nucleo.idiomas import t
 
 MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto",
          "Setembro", "Outubro", "Novembro", "Dezembro"]
@@ -16,11 +17,13 @@ class Calendario(JanelaApp):
         super().__init__(sistema, "calendario", "Calendário", 470, 500)
         hoje = date.today()
         self.mes, self.ano = hoje.month, hoje.year
+        self._montar()
 
+    def _montar(self):
         topo = tk.Frame(self, bg=BG_APP, pady=12)
         topo.pack(fill="x", padx=14)
         Botao(topo, "‹", lambda: self._mover(-1), bg=BG_PAINEL, fonte=fonte_ui(14, True), padx=12, pady=4).pack(side="left")
-        self.cb_mes = ttk.Combobox(topo, values=MESES, state="readonly", width=11, font=fonte_ui(12))
+        self.cb_mes = ttk.Combobox(topo, values=[t(m) for m in MESES], state="readonly", width=11, font=fonte_ui(12))
         self.cb_mes.pack(side="left", padx=(10, 6))
         self.cb_mes.bind("<<ComboboxSelected>>", lambda e: self._escolhido())
         self.sp_ano = tk.Spinbox(topo, from_=1, to=9999, width=6, font=fonte_ui(12), justify="center",
@@ -28,7 +31,7 @@ class Calendario(JanelaApp):
         self.sp_ano.pack(side="left")
         self.sp_ano.bind("<Return>", lambda e: self._escolhido())
         Botao(topo, "›", lambda: self._mover(+1), bg=BG_PAINEL, fonte=fonte_ui(14, True), padx=12, pady=4).pack(side="left", padx=(10, 0))
-        Botao(topo, "Hoje", self._hoje, bg=VERDE, pady=4).pack(side="right")
+        Botao(topo, t("Hoje"), self._hoje, bg=VERDE, pady=4).pack(side="right")
 
         self.titulo = tk.Label(self, bg=BG_APP, fg="white", font=fonte_ui(18, True))
         self.titulo.pack(pady=(2, 8))
@@ -36,7 +39,7 @@ class Calendario(JanelaApp):
         self.grade = tk.Frame(self, bg=BG_APP)
         self.grade.pack(padx=14, pady=4)
         for c, nome in enumerate(DIAS):
-            tk.Label(self.grade, text=nome, width=5, bg=BG_APP, fg="#9a9aa5" if c < 5 else "#ff8a8a",
+            tk.Label(self.grade, text=t(nome), width=5, bg=BG_APP, fg="#9a9aa5" if c < 5 else "#ff8a8a",
                      font=fonte_ui(11, True)).grid(row=0, column=c, padx=2, pady=4)
         self.celulas = [[tk.Label(self.grade, width=5, height=2, bg=BG_PAINEL, fg="white", font=fonte_ui(12))
                          for _ in range(7)] for _ in range(6)]
@@ -48,10 +51,10 @@ class Calendario(JanelaApp):
         self._desenhar()
 
     def _desenhar(self):
-        self.cb_mes.set(MESES[self.mes - 1])
+        self.cb_mes.current(self.mes - 1)
         self.sp_ano.delete(0, "end")
         self.sp_ano.insert(0, str(self.ano))
-        self.titulo.configure(text=f"{MESES[self.mes - 1]} de {self.ano}")
+        self.titulo.configure(text=t("{mes} de {ano}", mes=t(MESES[self.mes - 1]), ano=self.ano))
         semanas = calendar.monthcalendar(self.ano, self.mes)
         hoje = date.today()
         for r, linha in enumerate(self.celulas):
@@ -80,10 +83,10 @@ class Calendario(JanelaApp):
             if not 1 <= ano <= 9999:
                 raise ValueError
         except ValueError:
-            self.lbl_aviso.configure(text="Ano inválido! Use um número de 1 a 9999.")
+            self.lbl_aviso.configure(text=t("Ano inválido! Use um número de 1 a 9999."))
             return
         self.lbl_aviso.configure(text="")
-        self.ano, self.mes = ano, MESES.index(self.cb_mes.get()) + 1
+        self.ano, self.mes = ano, self.cb_mes.current() + 1
         self._desenhar()
 
     def _hoje(self):

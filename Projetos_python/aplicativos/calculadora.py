@@ -3,6 +3,7 @@ operações + - × ÷ e divisão por zero bloqueada."""
 import tkinter as tk
 
 from interface.tema import BG_APP, BG_CLARO, BG_PAINEL, DESTAQUE, Botao, fonte_ui
+from nucleo.idiomas import t
 
 TECLAS = [["C", "←", "±", "÷"], ["7", "8", "9", "×"], ["4", "5", "6", "−"], ["1", "2", "3", "+"], ["0", ".", "="]]
 OPERADORES = {"÷", "×", "−", "+"}
@@ -87,7 +88,7 @@ class Calculadora(tk.Frame):
     def _aplicar(self):
         a, b = self.acumulado, float(self.valor)
         if self.op == "÷" and b == 0:
-            self._erro("Erro: divisão por zero!")
+            self._erro(t("Erro: divisão por zero!"))
             return False
         r = {"+": a + b, "−": a - b, "×": a * b, "÷": a / b if b else 0}[self.op]
         self.acumulado, self.valor, self.novo = r, self._fmt(r), True

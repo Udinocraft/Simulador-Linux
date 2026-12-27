@@ -6,6 +6,7 @@ import tkinter as tk
 from interface import icones
 from interface.janela import JanelaApp
 from interface.tema import BG_APP, BG_CLARO, BG_PAINEL, TEXTO, TEXTO_SUAVE, Botao, fonte_mono, fonte_ui
+from nucleo.idiomas import t
 
 ATALHOS = [("Home", []), ("Downloads", ["Downloads"]), ("Arquivos", ["Arquivos"]), ("Documentos", ["Documentos"])]
 CELULA_L, CELULA_A = 112, 122
@@ -18,11 +19,13 @@ class Pastas(JanelaApp):
         self.caminho = ["~"]
         self.selecionado = None
         self._job = None
+        self._montar()
 
+    def _montar(self):
         lateral = tk.Frame(self, bg=BG_PAINEL, width=150)
         lateral.pack(side="left", fill="y")
         lateral.pack_propagate(False)
-        tk.Label(lateral, text="Locais", bg=BG_PAINEL, fg=TEXTO_SUAVE, font=fonte_ui(10, True)).pack(anchor="w", padx=14, pady=(14, 6))
+        tk.Label(lateral, text=t("Locais"), bg=BG_PAINEL, fg=TEXTO_SUAVE, font=fonte_ui(10, True)).pack(anchor="w", padx=14, pady=(14, 6))
         for nome, sub in ATALHOS:
             Botao(lateral, nome, lambda s=sub: self._ir_para(["~"] + s), bg=BG_PAINEL, anchor="w",
                   fonte=fonte_ui(11), pady=6).pack(fill="x", padx=6)
@@ -30,7 +33,7 @@ class Pastas(JanelaApp):
         info = tk.Frame(self, bg=BG_PAINEL, width=250)
         info.pack(side="right", fill="y")
         info.pack_propagate(False)
-        tk.Label(info, text="Informações", bg=BG_PAINEL, fg=TEXTO_SUAVE, font=fonte_ui(10, True)).pack(anchor="w", padx=14, pady=(14, 6))
+        tk.Label(info, text=t("Informações"), bg=BG_PAINEL, fg=TEXTO_SUAVE, font=fonte_ui(10, True)).pack(anchor="w", padx=14, pady=(14, 6))
         self.txt_info = tk.Text(info, bg=BG_PAINEL, fg=TEXTO, bd=0, highlightthickness=0, wrap="word",
                                 font=fonte_ui(10), padx=14, state="disabled", cursor="arrow")
         self.txt_info.pack(fill="both", expand=True)
@@ -42,7 +45,7 @@ class Pastas(JanelaApp):
         centro.pack(side="left", fill="both", expand=True)
         barra = tk.Frame(centro, bg=BG_APP)
         barra.pack(fill="x", padx=10, pady=10)
-        Botao(barra, "↑ Voltar", self._subir, bg=BG_CLARO, pady=4).pack(side="left")
+        Botao(barra, t("↑ Voltar"), self._subir, bg=BG_CLARO, pady=4).pack(side="left")
         self.lbl_caminho = tk.Label(barra, bg=BG_APP, fg="white", font=fonte_mono(11))
         self.lbl_caminho.pack(side="left", padx=12)
 
@@ -105,7 +108,7 @@ class Pastas(JanelaApp):
         itens = self._itens()
         colunas = max(1, c.winfo_width() // CELULA_L)
         if not itens:
-            c.create_text(c.winfo_width() / 2, 80, text="(pasta vazia)", fill=TEXTO_SUAVE, font=fonte_ui(12))
+            c.create_text(c.winfo_width() / 2, 80, text=t("(pasta vazia)"), fill=TEXTO_SUAVE, font=fonte_ui(12))
         for i, (nome, valor) in enumerate(itens):
             cx = CELULA_L / 2 + (i % colunas) * CELULA_L
             cy = 52 + (i // colunas) * CELULA_A
@@ -125,29 +128,29 @@ class Pastas(JanelaApp):
         self._mostrar_info()
 
     def _mostrar_info(self):
-        t = self.txt_info
-        t.configure(state="normal")
-        t.delete("1.0", "end")
+        txt = self.txt_info
+        txt.configure(state="normal")
+        txt.delete("1.0", "end")
         nome = self.selecionado
         valor = self._diretorio().get(nome) if nome else None
         if nome is None or valor is None:
-            t.insert("end", "Selecione um item.\n\nDuplo clique abre pastas.", "rotulo")
+            txt.insert("end", t("Selecione um item.\n\nDuplo clique abre pastas."), "rotulo")
         else:
             eh_pasta = isinstance(valor, dict)
-            t.insert("end", nome + "\n\n", "titulo")
+            txt.insert("end", nome + "\n\n", "titulo")
             if eh_pasta:
-                tamanho = f"{len(valor)} item(ns)"
+                tamanho = t("{n} item(ns)", n=len(valor))
             else:
                 m = re.search(r"-\s*([\d.,]+\s*[KMGT]?B)\]", valor)
                 tamanho = m.group(1) if m else f"{len(valor.encode('utf-8'))} bytes"
-            for rotulo, texto in (("Tipo", "Pasta" if eh_pasta else "Arquivo"), ("Tamanho", tamanho),
-                                  ("Dono", "Você"), ("Permissões", "Leitura/Escrita"), ("Modificado", "Agora")):
-                t.insert("end", f"{rotulo}: ", "rotulo")
-                t.insert("end", texto + "\n")
+            for rotulo, texto in (("Tipo", t("Pasta") if eh_pasta else t("Arquivo")), ("Tamanho", tamanho),
+                                  ("Dono", t("Você")), ("Permissões", t("Leitura/Escrita")), ("Modificado", t("Agora"))):
+                txt.insert("end", f"{t(rotulo)}: ", "rotulo")
+                txt.insert("end", texto + "\n")
             if not eh_pasta:
-                t.insert("end", "\nConteúdo\n", "rotulo")
-                t.insert("end", valor if valor else "(arquivo vazio)", "conteudo")
-        t.configure(state="disabled")
+                txt.insert("end", f"\n{t('Conteúdo')}\n", "rotulo")
+                txt.insert("end", valor if valor else t("(arquivo vazio)"), "conteudo")
+        txt.configure(state="disabled")
 
     def fechar(self):
         if self._job:
